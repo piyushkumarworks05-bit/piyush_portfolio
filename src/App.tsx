@@ -12,6 +12,8 @@ import Showdown from "./components/scenes/Showdown";
 import RearView from "./components/scenes/RearView";
 import TheEnd from "./components/scenes/TheEnd";
 import PostCredits from "./components/scenes/PostCredits";
+import FilmMode from "./film/FilmMode";
+import { loadFilm, type Manifest, type Tracks } from "./film/engine";
 
 type SceneProps = { onNext: () => void; onReplay: () => void; onResume: () => void };
 
@@ -26,7 +28,8 @@ const SCENES: (Chapter & { C: ComponentType<SceneProps> })[] = [
   { id: "post-credits", title: "Post-Credits", C: PostCredits },
 ];
 
-type Mode = "boot" | "loading" | "movie" | "resume";
+type Mode = "boot" | "loading" | "movie" | "film" | "resume";
+type Film = { manifest: Manifest; tracks: Tracks } | null;
 const VISITED = "pk-visited";
 
 export default function App() {
@@ -40,6 +43,11 @@ export default function App() {
 function Shell() {
   const [mode, setMode] = useState<Mode>(() => (location.hash === "#resume" ? "resume" : "boot"));
   const returning = typeof localStorage !== "undefined" && localStorage.getItem(VISITED) === "1";
+  // undefined = still checking; null = no footage yet (use the interactive version)
+  const [film, setFilm] = useState<Film | undefined>(undefined);
+  useEffect(() => {
+    loadFilm().then(setFilm);
+  }, []);
 
   useEffect(() => {
     const onHash = () => setMode(location.hash === "#resume" ? "resume" : "boot");
@@ -54,21 +62,23 @@ function Shell() {
   }, []);
   const toMovie = useCallback(() => {
     history.replaceState(null, "", location.pathname);
-    setMode("movie");
-  }, []);
+    setMode(film ? "film" : "movie");
+  }, [film]);
   const loaded = useCallback(() => {
     localStorage.setItem(VISITED, "1");
-    setMode("movie");
-  }, []);
+    setMode(film ? "film" : "movie");
+  }, [film]);
+  const start = () => (film || returning ? loaded() : setMode("loading"));
 
   return (
     <>
-      {mode === "boot" && <Boot returning={returning} onStart={() => (returning ? loaded() : setMode("loading"))} onSkip={toResume} />}
+      {mode === "boot" && film !== undefined && <Boot returning={returning} onStart={start} onSkip={toResume} />}
+      {mode === "film" && film && <FilmMode manifest={film.manifest} tracks={film.tracks} onResume={toResume} />}
       {mode === "loading" && <Loading onDone={loaded} />}
       {mode === "movie" && <Movie onResume={toResume} />}
       {mode === "resume" && <ResumeMode onPlay={toMovie} />}
       <div className="grain" aria-hidden />
-      {mode !== "resume" && <div className="scanlines" aria-hidden />}
+      {mode !== "resume" && mode !== "film" && <div className="scanlines" aria-hidden />}
     </>
   );
 }

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme {
+@theme static {
   --font-display: "Anton", "Impact", sans-serif;
   --font-hud: "Chakra Petch", "Inter", sans-serif;
   --font-body: "Inter", system-ui, sans-serif;

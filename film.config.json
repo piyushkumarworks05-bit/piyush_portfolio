@@ -1,0 +1,19 @@
+{
+  "fps": 15,
+  "width": 1600,
+  "quality": 72,
+  "shots": [
+    { "id": "s01_drone",    "file": "01-drone.mp4" },
+    { "id": "s02_suitcase", "file": "02-suitcase.mp4" },
+    { "id": "s03_walkout",  "file": "03-walkout.mp4",  "surfaces": ["board"] },
+    { "id": "s04_bag",      "file": "04-bag.mp4" },
+    { "id": "s05_drift",    "file": "05-drift.mp4",    "surfaces": ["board"] },
+    { "id": "s06_neon",     "file": "06-neon.mp4",     "surfaces": ["sign1", "sign2", "sign3"] },
+    { "id": "s07_chase",    "file": "07-chase.mp4" },
+    { "id": "s08_range",    "file": "08-range.mp4" },
+    { "id": "s09_drivein",  "file": "09-drive-in.mp4", "surfaces": ["screen"] },
+    { "id": "s10_tower",    "file": "10-tower.mp4",    "surfaces": ["screen"] },
+    { "id": "s11_sunset",   "file": "11-sunset.mp4" },
+    { "id": "s12_contact",  "file": "12-contact.mp4",  "surfaces": ["board"] }
+  ]
+}

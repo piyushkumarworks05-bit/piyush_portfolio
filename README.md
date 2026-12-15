@@ -1,9 +1,18 @@
 # Piyush Kumar: "Moving Out" 🌴
 
-A playable, music-video-style portfolio. The visitor zips the suitcase, grabs the bag, drifts
-through the missions, outruns the cops (skills), shoots down product blockers (playbook),
-checks the rear-view mirror (experience), watches the credits and answers the phone (contact).
-In a hurry? **⏭ Skip the movie** opens a plain Résumé mode (also at `yoursite.com/#resume`).
+A portfolio that plays like a music video. **Scrolling plays a cinematic film** of Piyush moving out:
+packing the suitcase, grabbing the bag, drifting, the police chase, the rooftop, the drive-in.
+The portfolio text is **printed onto the billboards and screens inside the footage**.
+In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/#resume`).
+
+## 🎬 The film (how it works)
+1. Make the 12 clips in Google Flow using **`FLOW_PROMPTS.md`** (the blank white billboards matter!).
+2. Put them in `footage/` and run `python3 tools/build_film.py` (or send them to Claude to do it).
+   This cuts them into frames in `public/film/` and finds the white billboards in every frame.
+3. That's it. When `public/film/` exists, the site plays the film. Until then it shows the
+   interactive photo version (8 playable scenes) so the site is never empty.
+
+How long each shot lasts while scrolling: `src/data/film.ts`.
 
 ---
 
@@ -13,7 +22,7 @@ Change the words between the quotes, save, and you're done. You never need to to
 
 | I want to… | Do this |
 |---|---|
-| Add a scene video | See `FLOW_PROMPTS.md`, put the clip in `public/scenes/`, then fill in `sceneVideos` in `content.ts` |
+| Add the film | See "The film" above |
 | Add music | Put an mp3 at `public/theme.mp3` |
 | Update my résumé | Replace `public/resume.pdf` (keep the same name) |
 | Add the BOBI video | Paste the link into the `bobi` entry's `url` in `content.ts` |
@@ -65,10 +74,12 @@ build command `npm run build`, publish directory `dist` → *Deploy*.
 
 ```
 src/data/content.ts        ← all your words and links
-src/components/scenes/     ← the 8 scenes (MovingOut, TheBag, DriftCity, TheChase,
+src/film/                  ← the scroll-film player (engine + what's printed on each billboard)
+tools/build_film.py        ← turns footage/*.mp4 into frames + billboard tracking
+footage/                   ← put the Google Flow clips here
+src/components/scenes/     ← the 8 scenes of the interactive photo version (MovingOut, TheBag, DriftCity, TheChase,
                              Showdown, RearView, TheEnd, PostCredits)
 src/components/ResumeMode.tsx  ← the plain résumé page
 public/img/                ← photos (game logos removed)
-public/scenes/             ← drop your Google Flow clips here
-FLOW_PROMPTS.md            ← ready-to-paste prompts for every scene
+FLOW_PROMPTS.md            ← the 12-shot list with ready-to-paste prompts
 ```

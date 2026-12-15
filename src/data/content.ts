@@ -28,6 +28,15 @@ export const loadingTips = [
   "TIP: In a hurry? Hit ⏭ SKIP THE MOVIE for the plain résumé.",
 ];
 
+/* Big numbers that slam in during "The Bag" scene of the film */
+export const filmStats: [string, string][] = [
+  ["7", "products shipped"],
+  ["4", "live with real users"],
+  ["2", "playable prototypes"],
+  ["₹0", "AI budget"],
+  ["3", "certifications"],
+];
+
 export const about = {
   quote: "Engineer by degree. Analyst by training. Builder by obsession.",
   // The three cash stacks that fly out of the bag
