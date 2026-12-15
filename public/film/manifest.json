@@ -1,7 +1,7 @@
 {
  "fps": 24,
  "width": 360,
- "version": "1797366080",
+ "version": "1797368699",
  "shots": [
   {
    "id": "s02_exit",
@@ -26,6 +26,14 @@
   {
    "id": "s08_depart",
    "frames": 19
+  },
+  {
+   "id": "k_chase",
+   "frames": 49
+  },
+  {
+   "id": "k_lookback",
+   "frames": 52
   }
  ],
  "height": 640
