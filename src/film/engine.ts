@@ -62,12 +62,14 @@ export function startFilm(opts: {
   spacer: HTMLElement;
   manifest: Manifest;
   tracks: Tracks;
-  lengths: Record<string, { vh: number }>;
+  /* the running order: footage shots and full-screen "cards" (a card id with no frames draws black;
+     its graphics are overlays). A card whose id later gets footage simply plays that footage. */
+  timeline: { id: string; vh: number }[];
   reduced: boolean;
   onProgress: (p: { loaded: number; ready: boolean }) => void;
   onPosition: (p: { shot: string; t: number; total: number; pos: number }) => void;
 }) {
-  const { canvas, root, spacer, manifest, tracks, lengths, reduced } = opts;
+  const { canvas, root, spacer, manifest, tracks, timeline, reduced } = opts;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const v = manifest.version ? `?v=${manifest.version}` : "";
   const url = (shot: string, i: number) => `/film/${shot}/${pad(i)}.webp${v}`;
@@ -75,10 +77,10 @@ export function startFilm(opts: {
   // ---- timeline
   const segs: Seg[] = [];
   let acc = 0;
-  for (const s of manifest.shots) {
-    const vh = lengths[s.id]?.vh ?? 260;
-    segs.push({ id: s.id, frames: s.frames, start: acc, end: acc + vh, vh });
-    acc += vh;
+  for (const s of timeline) {
+    const frames = manifest.shots.find((m) => m.id === s.id)?.frames ?? 0;
+    segs.push({ id: s.id, frames, start: acc, end: acc + s.vh, vh: s.vh });
+    acc += s.vh;
   }
   const TOTAL = acc;
   spacer.style.height = `calc(${TOTAL}vh + 100vh)`;
@@ -150,8 +152,8 @@ export function startFilm(opts: {
   };
   (async () => {
     const first: [string, number][] = [];
-    const s0 = manifest.shots[0];
-    for (let f = 0; f < s0.frames; f += 2) first.push([s0.id, f]);
+    const s0 = manifest.shots.find((m) => m.id === segs.find((g) => g.frames)?.id) ?? manifest.shots[0];
+    for (let f = 0; f < s0.frames; f += 1) first.push([s0.id, f]);
     await queue(first.concat(every(8)), 8, (p) => opts.onProgress({ loaded: p, ready: false }));
     opts.onProgress({ loaded: 1, ready: true });
     await queue(every(4, 4), 4);
@@ -181,6 +183,13 @@ export function startFilm(opts: {
   let rect = { x: 0, y: 0, w: 0, h: 0 };
   let focus = 0.5;
   let zoom = 1; // 1 = fill the screen; < 1 = pulled back so a whole billboard fits (phones)
+  // tall (portrait) footage on a wide screen: show it as a column on the right, text on the left
+  const tall = manifest.height > manifest.width;
+  let split = false;
+  const blurCv = document.createElement("canvas");
+  blurCv.width = 18;
+  blurCv.height = 32;
+  const blurCtx = blurCv.getContext("2d")!;
   function resize() {
     SW = innerWidth;
     SH = innerHeight;
@@ -190,6 +199,8 @@ export function startFilm(opts: {
     canvas.style.width = SW + "px";
     canvas.style.height = SH + "px";
     root.classList.toggle("portrait", SW / SH < 0.9);
+    split = tall && SW / SH >= 0.9;
+    root.classList.toggle("split", split);
     for (const o of ovs) {
       o.w = o.el.offsetWidth || o.w;
       o.h = o.el.offsetHeight || o.h;
@@ -198,8 +209,16 @@ export function startFilm(opts: {
     dirty = true;
   }
   const cover = () => Math.max(SW / manifest.width, SH / manifest.height);
+  let push = 1; // slow push-in over each shot, trailer style
   function layout() {
-    const s = cover() * zoom;
+    if (split) {
+      const h = SH * push, w = (SH * manifest.width) / manifest.height;
+      const x = Math.max(SW * 0.42, Math.min(SW - w - SW * 0.04, SW * 0.7 - w / 2));
+      if (rect.x !== x || rect.w !== w) root.style.setProperty("--col", `${Math.round(x)}px`);
+      rect = { x: x - (w * push - w) / 2, y: (SH - h) / 2, w: w * push, h };
+      return;
+    }
+    const s = cover() * zoom * push;
     const w = manifest.width * s, h = manifest.height * s;
     const x = w >= SW ? clamp(SW / 2 - focus * w, SW - w, 0) : (SW - w) / 2;
     rect = { x, y: (SH - h) / 2, w, h };
@@ -227,6 +246,9 @@ export function startFilm(opts: {
     pos = reduced || Math.abs(d) < 0.01 ? target : pos + d * 0.14;
     const seg = segAt(pos);
     const t = clamp((pos - seg.start) / seg.vh, 0, 1);
+    const np = reduced ? 1 : 1 + 0.07 * t;
+    if (Math.abs(np - push) > 0.0004) dirty = true;
+    push = np;
     const f = t * (seg.frames - 1);
 
     // which decoded frames are wanted soon (around the position, ahead of the motion)
@@ -235,6 +257,7 @@ export function startFilm(opts: {
     for (let k = -4; k <= 14; k++) {
       const p = pos + dir * k * 1.5;
       const sg = segAt(clamp(p, 0, TOTAL - 0.001));
+      if (!sg.frames) continue;
       const ff = Math.round(clamp((p - sg.start) / sg.vh, 0, 1) * (sg.frames - 1));
       order.push(key(sg.id, ff));
     }
@@ -266,20 +289,53 @@ export function startFilm(opts: {
     zoom = nz;
     layout();
 
-    // draw the nearest decoded frame
-    const want = Math.round(f);
+    // draw the nearest decoded frame, cross-faded into the next one so slow scrolling stays smooth
+    const want = Math.floor(f);
     let shown = -1;
     for (let dd = 0; dd < seg.frames; dd++) {
       if (bmp.has(key(seg.id, want - dd))) { shown = want - dd; break; }
       if (bmp.has(key(seg.id, want + dd))) { shown = want + dd; break; }
     }
-    const fk = `${seg.id}|${shown}`;
+    const nextK = key(seg.id, shown + 1);
+    const mix = shown === want && !reduced && bmp.has(nextK) ? Math.round((f - want) * 8) / 8 : 0;
+    const fk = `${seg.id}|${shown}|${mix}`;
+    if (!seg.frames && lastFrame !== "card") {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      lastFrame = "card";
+    }
     if (shown >= 0 && (fk !== lastFrame || dirty)) {
-      if (rect.w < SW || rect.h < SH) {
+      const img = bmp.get(key(seg.id, shown))!;
+      if (split) {
+        // soft, dark, blurred copy of the frame fills the screen behind the video column
+        blurCtx.drawImage(img, 0, 0, blurCv.width, blurCv.height);
+        const cs = Math.max(SW / manifest.width, SH / manifest.height);
+        const bw = manifest.width * cs, bh = manifest.height * cs;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(blurCv, ((SW - bw) / 2) * DPR, ((SH - bh) / 2) * DPR, bw * DPR, bh * DPR);
+        ctx.fillStyle = "rgba(6,2,14,0.62)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else if (rect.w < SW || rect.h < SH) {
         ctx.fillStyle = "#000";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
-      ctx.drawImage(bmp.get(fk)!, rect.x * DPR, rect.y * DPR, rect.w * DPR, rect.h * DPR);
+      const R = [rect.x * DPR, rect.y * DPR, rect.w * DPR, rect.h * DPR] as const;
+      ctx.drawImage(img, ...R);
+      if (mix > 0) {
+        ctx.globalAlpha = mix;
+        ctx.drawImage(bmp.get(nextK)!, ...R);
+        ctx.globalAlpha = 1;
+      }
+      if (split) {
+        // feather the column's edges into the backdrop
+        for (const [x0, x1] of [[rect.x, rect.x + 70], [rect.x + rect.w, rect.x + rect.w - 70]]) {
+          const g = ctx.createLinearGradient(x0 * DPR, 0, x1 * DPR, 0);
+          g.addColorStop(0, "rgba(6,2,14,0.9)");
+          g.addColorStop(1, "rgba(6,2,14,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(Math.min(x0, x1) * DPR, 0, 70 * DPR, canvas.height);
+        }
+      }
       lastFrame = fk;
       dirty = false;
     }
@@ -293,7 +349,7 @@ export function startFilm(opts: {
         continue;
       }
       const local = (pos - sg.start) / sg.vh;
-      const fade = 0.04;
+      const fade = Math.min(0.04, 8 / sg.vh); // ~8vh cross-fade, whatever the beat length
       let alpha = 0;
       if (local >= o.a && local <= o.b) alpha = 1;
       if (local > o.a - fade && local < o.a) alpha = (local - (o.a - fade)) / fade;

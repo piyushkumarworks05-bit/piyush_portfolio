@@ -30,13 +30,38 @@ FOOTAGE = ROOT / "footage"
 OUT = ROOT / "public" / "film"
 
 
-def extract(src: Path, dst: Path) -> int:
+def extract(src: Path, dst: Path, shot: dict) -> int:
+    """Cut one shot (optionally a start/end slice of a longer video) into WebP frames.
+    "blur" boxes hide unwanted signage/text: [{"box": [x, y, w, h] (0..1), "from": s, "to": s}]
+    with times counted from the start of the shot."""
     if dst.exists():
         shutil.rmtree(dst)
     dst.mkdir(parents=True)
-    vf = f"fps={CFG['fps']},scale={CFG['width']}:-2:flags=lanczos"
+    pre = []
+    if "start" in shot:
+        pre += ["-ss", str(shot["start"])]
+    if "end" in shot:
+        pre += ["-to", str(shot["end"])]
+    chain = "[0:v]null[v0]"
+    last = "v0"
+    for k, b in enumerate(shot.get("blur", [])):
+        x, y, w, h = b["box"]
+        x, y = max(0.0, x), max(0.0, y)
+        w, h = min(w, 1 - x), min(h, 1 - y)
+        # soft edges, except where the box meets the frame edge
+        sides = [e for e, inner in (("X", x > 0), ("W-X", x + w < 1), ("Y", y > 0), ("H-Y", y + h < 1)) if inner]
+        dist = "1" if not sides else sides[0] if len(sides) == 1 else "min(" + ",".join(sides[:2]) + ")"
+        for e in sides[2:]:
+            dist = f"min({dist},{e})"
+        en = f":enable='between(t,{b.get('from', 0)},{b.get('to', 9999)})'"
+        chain += (f";[{last}]split[a{k}][b{k}];[b{k}]crop=iw*{w}:ih*{h}:iw*{x}:ih*{y},boxblur=14:3,format=yuva420p,"
+                  f"geq=lum='p(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='255*min(1,{dist}/(0.25*min(W,H)))'[c{k}]"
+                  f";[a{k}][c{k}]overlay=W*{x}:H*{y}{en}[v{k + 1}]")
+        last = f"v{k + 1}"
+    # never upscale: "width" is the largest width a frame is stored at
+    chain += f";[{last}]fps={shot.get('fps', CFG['fps'])},scale='min({CFG['width']},iw)':-2:flags=lanczos[out]"
     subprocess.run(
-        ["ffmpeg", "-loglevel", "error", "-i", str(src), "-vf", vf,
+        ["ffmpeg", "-loglevel", "error", *pre, "-i", str(src), "-filter_complex", chain, "-map", "[out]",
          "-c:v", "libwebp", "-quality", str(CFG["quality"]), "-start_number", "0",
          str(dst / "%04d.webp")],
         check=True,
@@ -173,7 +198,9 @@ def smooth(s, r=2):
 def main():
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg is not installed.")
-    OUT.mkdir(parents=True, exist_ok=True)
+    if OUT.exists():
+        shutil.rmtree(OUT)   # start clean so shots from an older shot list don't linger
+    OUT.mkdir(parents=True)
     manifest = {"fps": CFG["fps"], "width": CFG["width"], "version": str(int(time.time())), "shots": []}
     tracks = {}
     for shot in CFG["shots"]:
@@ -181,8 +208,8 @@ def main():
         if not src.exists():
             print(f"  -  {shot['id']}: {src.name} not found, skipped")
             continue
-        print(f"  ▸ {shot['id']}: {src.name}")
-        n = extract(src, OUT / shot["id"])
+        print(f"  ▸ {shot['id']}: {src.name} {shot.get('start', '')}-{shot.get('end', '')}")
+        n = extract(src, OUT / shot["id"], shot)
         manifest["shots"].append({"id": shot["id"], "frames": n})
         print(f"      {n} frames")
         if shot.get("surfaces"):

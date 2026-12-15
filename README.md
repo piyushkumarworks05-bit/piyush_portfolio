@@ -1,18 +1,20 @@
 # Piyush Kumar: "Moving Out" 🌴
 
-A portfolio that plays like a music video. **Scrolling plays a cinematic film** of Piyush moving out:
-packing the suitcase, grabbing the bag, drifting, the police chase, the rooftop, the drive-in.
-The portfolio text is **printed onto the billboards and screens inside the footage**.
+A portfolio that plays like a **game trailer**. Scrolling plays the trailer: Piyush walks out of the club,
+down the neon boulevard, to the convertible, takes the call and drives off. Between shots come
+full-screen trailer cards (location card, drift, police chase, look-back, target range) with hard cuts,
+flashes and title slams. The portfolio text appears over each beat.
 In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/#resume`).
 
-## 🎬 The film (how it works)
-1. Make the 12 clips in Google Flow using **`FLOW_PROMPTS.md`** (the blank white billboards matter!).
-2. Put them in `footage/` and run `python3 tools/build_film.py` (or send them to Claude to do it).
-   This cuts them into frames in `public/film/` and finds the white billboards in every frame.
-3. That's it. When `public/film/` exists, the site plays the film. Until then it shows the
-   interactive photo version (8 playable scenes) so the site is never empty.
+## 🎬 The trailer (how it works)
+1. Your video is `footage/film.mp4`. `film.config.json` says which seconds become which shot.
+2. Run `python3 tools/build_film.py` (or send new clips to Claude). It cuts the shots into frames
+   in `public/film/` and blurs out any signs listed under `blur`.
+3. Running order, and how long each beat lasts while scrolling: `src/data/film.ts`.
+4. The action beats (drift, chase, look-back, range) are animated cards until you add clips for them:
+   prompts are in **`FLOW_PROMPTS.md`**. Save the clip as e.g. `footage/drift.mp4`, run the build, done.
 
-How long each shot lasts while scrolling: `src/data/film.ts`.
+If `public/film/` is ever deleted, the site falls back to the interactive photo version.
 
 ---
 
@@ -74,12 +76,12 @@ build command `npm run build`, publish directory `dist` → *Deploy*.
 
 ```
 src/data/content.ts        ← all your words and links
-src/film/                  ← the scroll-film player (engine + what's printed on each billboard)
-tools/build_film.py        ← turns footage/*.mp4 into frames + billboard tracking
-footage/                   ← put the Google Flow clips here
+src/film/                  ← the trailer player (engine + the text shown on each beat)
+tools/build_film.py        ← turns footage/*.mp4 into frames (cuts shots, blurs signs)
+footage/                   ← your video (film.mp4) + any extra clips
 src/components/scenes/     ← the 8 scenes of the interactive photo version (MovingOut, TheBag, DriftCity, TheChase,
                              Showdown, RearView, TheEnd, PostCredits)
 src/components/ResumeMode.tsx  ← the plain résumé page
 public/img/                ← photos (game logos removed)
-FLOW_PROMPTS.md            ← the 12-shot list with ready-to-paste prompts
+FLOW_PROMPTS.md            ← trailer running order + prompts for the action clips
 ```

@@ -1,0 +1,32 @@
+{
+ "fps": 24,
+ "width": 360,
+ "version": "1797366080",
+ "shots": [
+  {
+   "id": "s02_exit",
+   "frames": 23
+  },
+  {
+   "id": "s03_walk",
+   "frames": 25
+  },
+  {
+   "id": "s04_profile",
+   "frames": 21
+  },
+  {
+   "id": "s05_rear",
+   "frames": 17
+  },
+  {
+   "id": "s06_call",
+   "frames": 22
+  },
+  {
+   "id": "s08_depart",
+   "frames": 19
+  }
+ ],
+ "height": 640
+}

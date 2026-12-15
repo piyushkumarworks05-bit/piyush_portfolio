@@ -1,4 +1,5 @@
-Put the 12 Google Flow clips here, named exactly as in FLOW_PROMPTS.md
-(01-drone.mp4, 02-suitcase.mp4, ... 12-contact.mp4), then run:
+`film.mp4` is the main video. `film.config.json` cuts it into shots by time.
+Add clips for the action beats with these names (prompts in FLOW_PROMPTS.md):
+drift.mp4, chase.mp4, lookback.mp4, range.mp4. Then run:
 
     python3 tools/build_film.py

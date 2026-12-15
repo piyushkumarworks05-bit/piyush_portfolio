@@ -1,57 +1,53 @@
-# Google Flow shot list: "Moving Out" (the scroll film)
+# The trailer: running order + shot prompts
 
-The website is a **film you scroll through**: 12 short clips play back to back as the visitor
-scrolls, and your portfolio text gets **printed onto blank white billboards and screens** in the footage.
+The site is a **trailer you scroll through**. Shots from your video play between full-screen trailer
+**cards**. The action cards (drift, chase, look-back, range) are animated graphics for now. Add a clip
+for one, re-run the build, and the real footage replaces the card automatically. The text stays the same.
 
-## ⭐ The one rule that makes it work
-In every shot marked **WHITE SURFACE**, the billboard or screen must be **completely blank, plain white,
-glowing slightly, with no text, logo or picture on it**. The site finds that white rectangle in
-every frame automatically and paints your text onto it, so it moves with the camera.
-- Keep the white panel **fully inside the frame** for most of the clip, and not hidden behind you or the car.
-- Avoid other big pure-white things in those shots (white walls, white cars, bright overcast sky).
-- Slow, smooth camera moves track best.
+Running order (edit in `src/data/film.ts`):
+
+| Beat | What's on screen | Shows |
+|---|---|---|
+| `c_open` | card | "A Piyush Kumar production" |
+| `s02_exit` | your clip: drone view, walking out of the club | Name + role |
+| `c_city` | card: "Bangalore" location card | Hook quote |
+| `s03_walk` | your clip: frontal walk with the duffel | About (lyric captions) |
+| `c_origin` | card | Origin stories + "I write a PRD" |
+| `s04_profile` | your clip: side profile | The numbers |
+| `k_drift` | **card, or `drift.mp4`** | The missions |
+| `k_chase` | **card, or `chase.mp4`** | Wanted ★★★★★ + skills |
+| `s05_rear` | your clip: walking to the car | Side quests |
+| `k_range` | **card, or `range.mp4`** | The playbook |
+| `s06_call` | your clip: the phone call | Experience + education |
+| `k_lookback` | **card, or `lookback.mp4`** | "Never look back." |
+| `s08_depart` | your clip: driving off | The End + credits |
+| `c_final` | card | Contact |
 
 ## Settings for every clip
-- **16:9, 1080p, 8 seconds.** Use your garage + warehouse photos as **ingredients / references**.
-- Generate in order. Where Flow allows, start each clip from the last frame of the previous one.
-- Save each clip with the **exact file name** below, into the project's `footage/` folder.
+- **All clips must be the same shape.** Your current video is portrait (9:16). On a laptop the site shows
+  portrait footage as a tall column with the text beside it. **16:9 at 1080p looks best**; if you switch,
+  re-make the whole set at 16:9 so the shots match.
+- **Download the full-quality 1080p file.** The current video is a 360×640 preview, so it looks soft on big screens.
+- No cigarettes, no text, and no signs with names. (The "…City" neon on the boulevard has been blurred out.)
+- Save into `footage/` with the exact file name, then run `python3 tools/build_film.py`.
 
 ### Paste this at the start of EVERY prompt (character + world lock)
-> Same young man as the reference images: dark wavy voluminous hair, thick eyebrows, light stubble, small earring; black oversized leather biker jacket, white ribbed tank top, silver chain, baggy light-wash blue jeans, black belt with silver buckle, chunky black lace-up combat boots. Confident, cocky, music-video swagger. His car is a black classic 1960s American convertible with a cream leather interior and chrome trim. Setting: a sunny Miami-style coastal city at golden hour turning to neon dusk, art-deco buildings, palm trees, pink-orange sky. Cinematic 35mm look, anamorphic flares, film grain, rich contrast. No text, no words, no logos, no watermarks, no captions, no extra people in focus.
+> Same young man as the reference: dark wavy voluminous hair, thick eyebrows, small earring, silver chain; black leather biker jacket, white ribbed tank top, baggy light-wash blue jeans, black belt, chunky black combat boots. Cocky, confident music-video swagger. His car is a sleek black modern convertible sports car with a dark red leather interior and thin pink neon underglow. Setting: a neon coastal city at night, wet pavement with pink and teal reflections, palm trees, art-deco buildings. Cinematic 35mm, anamorphic flares, film grain, rich contrast. No text, no words, no logos, no signs with names, no watermarks, no cigarettes.
 
----
+## New clips (these replace the cards)
 
-| # | File name | What happens (add after the lock) | Surface |
-|---|---|---|---|
-| 1 | `01-drone.mp4` | Epic aerial drone shot sweeping over the coastal city at sunset, beach and ocean on one side, slowly descending toward the rooftop of an art-deco apartment building. | — |
-| 2 | `02-suitcase.mp4` | Top-down overhead shot looking straight down: he packs and zips a black suitcase on a messy bed, neon light through window blinds striping the room, camera slowly rotating. | — |
-| 3 | `03-walkout.mp4` | Tracking shot from behind as he walks out of the building onto a palm-lined sidewalk carrying the suitcase and a black duffel bag. Ahead, a huge **blank plain white glowing billboard** is mounted flat on a pastel art-deco building facade. Camera slowly pushes toward the billboard. | **WHITE SURFACE** |
-| 4 | `04-bag.mp4` | Slow-motion medium shot: he unzips the black duffel bag to reveal neat stacks of cash, smirks at the camera, throws the bag into the back seat of the black convertible and hops in over the door. | — |
-| 5 | `05-drift.mp4` | Low-angle shot: the black convertible drifts around a wide corner with tyre smoke; behind it, a large **blank plain white glowing roadside billboard** on a tall pole against the sunset sky. Camera holds the billboard in frame. | **WHITE SURFACE** |
-| 6 | `06-neon.mp4` | Side tracking shot at dusk: the convertible cruises slowly past a row of shopfronts. Above the shops are **three separate blank plain white glowing rectangular sign boxes**, side by side with gaps between them. | **3 WHITE SURFACES** |
-| 7 | `07-chase.mp4` | Night highway, red and blue police lights flashing behind. Over-the-shoulder shot from the back seat: he slowly turns and looks back at the camera, sunglasses on, wind in his hair, calm and fearless. | — |
-| 8 | `08-range.mp4` | Rooftop at dusk with the city skyline behind: he aims a handgun at a row of glass bottles on a ledge and shoots them one by one, glass shattering in slow motion. No people are targeted. | — |
-| 9 | `09-drive-in.mp4` | Night at a waterfront drive-in cinema by a marina: the convertible parks facing a giant **blank plain white glowing cinema screen** on a steel frame; camera slowly rises behind the car to frame the screen. | **WHITE SURFACE** |
-| 10 | `10-tower.mp4` | Night city: camera tilts up from the convertible to a skyscraper with a huge **blank plain white glowing LED screen** on its side, holding on the screen. | **WHITE SURFACE** |
-| 11 | `11-sunset.mp4` | Wide shot: the convertible drives away down a palm-lined coastal road into a huge orange sunset; the camera rises to a top-down aerial view. | — |
-| 12 | `12-contact.mp4` | Night, wet street with neon reflections: he leans against the convertible in front of a huge **blank plain white glowing billboard**, arms crossed, nodding at the camera. | **WHITE SURFACE** |
+| File name | Prompt (add after the lock) |
+|---|---|
+| `drift.mp4` | Low-angle shot at night: the black convertible drifts sideways around a wide wet corner, tyre smoke glowing pink in the neon, palm trees whipping past. He is at the wheel, one hand on the steering wheel, calm. The camera whips around with the car. |
+| `chase.mp4` | Night boulevard with red and blue police lights flashing in the distance behind. Tracking shot beside the speeding convertible, wind in his hair, police cars far behind, light rain, motion blur. |
+| `lookback.mp4` | Close-up from the passenger side as he drives: he slowly turns his head to look back over his shoulder at the red and blue lights behind, then back at the road with a slight smirk. Slow motion. |
+| `range.mp4` | Rooftop at night with the neon skyline behind: he shoots a row of glass bottles on a ledge one by one, glass shattering in slow motion with sparks. No people are targeted. |
 
-Shots 4 and 8 have no surface; the website adds big text over them (your stats, and your playbook steps, one per bottle).
-
-### If Flow refuses shot 8
-Change "aims a handgun" to "throws a baseball at glass bottles" or "fires a paintball marker at glass bottles". The website text works the same either way.
-
----
-
-## After you've made the clips
-Send me the 12 `.mp4` files (or commit them into `footage/`) and I'll run the processing step and push the result.
-If you'd rather run it yourself (needs Python, ffmpeg and `pip install opencv-python-headless numpy`):
-```
-python3 tools/build_film.py
-```
-It prints how many frames each white surface was found in. Close to 100% is good.
-
-## Music (optional)
-Use a royalty-free track or one made with an AI music tool that allows commercial use. Never use a famous song.
-Style idea: *"Dark synthwave / trap crossover, 100 BPM, heavy 808s, neon 80s synth lead, cinematic and swaggering, instrumental."*
-Save it as `public/theme.mp3`; it plays only when the visitor turns sound on.
+## Re-shoot in HD (optional; save as one video, `film.mp4`)
+These are your current shots, in this order. Afterwards, update the start/end seconds in `film.config.json`.
+1. Top-down drone view: he walks out of the doors of an art-deco club under a fan-shaped neon sign and down the steps, carrying a black duffel.
+2. Long frontal walk toward the camera down the neon boulevard with the duffel.
+3. Side-profile tracking shot as he walks past palm trees.
+4. Rear tracking shot as he walks to the convertible and drops the duffel on the seat.
+5. He leans on the car and takes a phone call, looking up at the camera.
+6. He drives away while the camera pulls back and rises over the car.
