@@ -56,6 +56,16 @@ function Screen({ shot, a, b, hold, children, className = "" }: {
   );
 }
 
+/* Numbered chapter slam: a huge outlined number behind the title */
+function Chap({ n, title }: { n: string; title: string }) {
+  return (
+    <div className="chap rv">
+      <span className="chap-num" aria-hidden>{n}</span>
+      <h2 className="title-slam chrome ov-chap slam" style={S(1)}>{title}</h2>
+    </div>
+  );
+}
+
 const S = (k: number) => ({ "--d": `${k * 0.08}s` }) as CSSProperties;
 
 export default function FilmMode({ manifest, tracks, onResume }: { manifest: Manifest; tracks: Tracks; onResume: () => void }) {
@@ -149,8 +159,8 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       <Card id="c_city" kind="sunset" />
       <Screen shot="c_city" a={0.04} b={0.44} className="ov-center">
         <p className="hud ov-kick rv">Welcome to</p>
-        <h2 className="title-slam ov-city slam rv" style={S(1)}>Bangalore</h2>
-        <p className="hud ov-small rv" style={S(3)}>12.97° N · 77.59° E · Startup capital</p>
+        <h2 className="title-slam ov-city slam rv" style={S(1)}>Sin City</h2>
+        <p className="hud ov-small rv" style={S(3)}>Population: one builder · Real address: Bangalore</p>
       </Screen>
       <Screen shot="c_city" a={0.54} b={1} className="ov-center">
         <p className="title-slam ov-quote slam rv">&ldquo;{profile.hook}&rdquo;</p>
@@ -190,8 +200,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       {/* ================= DRIFT: the missions ================= */}
       {!have.has("k_drift") && <Card id="k_drift" kind="drift" />}
       <Screen shot="k_drift" a={0} b={0.1} className="ov-center">
-        <p className="hud ov-kick rv">Chapter 01</p>
-        <h2 className="title-slam chrome ov-chap slam rv" style={S(1)}>The missions</h2>
+        <Chap n="01" title="The missions" />
       </Screen>
       {missions.map((m, i) => {
         const step = 0.88 / missions.length;
@@ -216,7 +225,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       {!have.has("k_chase") && <Card id="k_chase" kind="siren" />}
       <Screen shot="k_chase" a={0.02} b={0.32} className="ov-center">
         <p className="wanted rv" aria-label="Wanted level 5">★★★★★</p>
-        <h2 className="title-slam chrome ov-chap slam rv" style={S(1)}>Wanted</h2>
+        <Chap n="02" title="Wanted" />
         <p className="hud ov-small rv" style={S(2)}>by every team that ships</p>
       </Screen>
       <Screen shot="k_chase" a={0.38} b={1} hold className="ov-panel">
@@ -253,8 +262,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       {/* ================= TARGET RANGE: the playbook ================= */}
       {!have.has("k_range") && <Card id="k_range" kind="range" />}
       <Screen shot="k_range" a={0} b={0.12} className="ov-center">
-        <p className="hud ov-kick rv">Chapter 02</p>
-        <h2 className="title-slam chrome ov-chap slam rv" style={S(1)}>The playbook</h2>
+        <Chap n="03" title="The playbook" />
         <p className="hud ov-small rv" style={S(2)}>{playbook.quote}</p>
       </Screen>
       {playbook.steps.map((st, i) => (
@@ -268,7 +276,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       {/* ================= 06 THE PHONE CALL: experience ================= */}
       <Screen shot="s06_call" a={0} b={0.12} className="ov-lyric">
         <p className="hud ov-kick rv">📞 Incoming call</p>
-        <h2 className="title-slam chrome ov-chap slam rv" style={S(1)}>{experience.heading}</h2>
+        <Chap n="04" title={experience.heading} />
       </Screen>
       {experience.jobs.map((j, i) => (
         <Screen key={j.company} shot="s06_call" a={0.16 + i * 0.29} b={0.16 + i * 0.29 + 0.25} className="ov-panel">
@@ -318,7 +326,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       {/* ================= POST-CREDITS: contact ================= */}
       <Card id="c_final" kind="sunset" />
       <Screen shot="c_final" a={0.04} b={1} hold className="ov-center ov-contact">
-        <p className="hud ov-kick rv">Post-credits scene</p>
+        <p className="hud ov-kick rv">05 · Post-credits scene</p>
         <h2 className="title-slam ov-quote slam rv" style={S(1)}>{contact.heading}</h2>
         <p className="ov-small-body rv" style={S(2)}>{contact.text}</p>
         <div className="led-actions big rv" style={S(3)}>

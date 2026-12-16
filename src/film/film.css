@@ -324,3 +324,15 @@ html.film-on #root { height: auto; }
 .ov.full.ov-panel { align-items: center; }
 .film.portrait .ov-step, .film.portrait .ov-stat { padding-bottom: 16vh; }
 .ov-contact ~ .card-sun, [data-shot="c_final"] .card-sun { opacity: 0.28; }
+
+/* numbered chapter slams */
+.chap { position: relative; display: grid; place-items: center; }
+.ov-lyric .chap { place-items: start; }
+.chap-num {
+  grid-area: 1 / 1; font-family: var(--font-display); font-size: clamp(140px, 22vw, 320px); line-height: 0.8;
+  color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, 0.55); transform: translateY(-12%) skewX(-8deg);
+}
+.chap .ov-chap { grid-area: 1 / 1; position: relative; }
+.is-on .chap-num { animation: numin 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes numin { from { opacity: 0; transform: translateY(-12%) skewX(-8deg) scale(1.4); letter-spacing: 0.2em; } }
+@media (prefers-reduced-motion: reduce) { .is-on .chap-num { animation: none; } }

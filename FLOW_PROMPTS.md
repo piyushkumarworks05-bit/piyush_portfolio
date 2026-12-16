@@ -1,53 +1,37 @@
-# The trailer: running order + shot prompts
+# "Welcome to Sin City": the trailer shot list
 
-The site is a **trailer you scroll through**. Shots from your video play between full-screen trailer
-**cards**. The action cards (drift, chase, look-back, range) are animated graphics for now. Add a clip
-for one, re-run the build, and the real footage replaces the card automatically. The text stays the same.
+A Hollywood action-trailer cut (big stunts, hard cuts, slow-motion hero moments) set in a sun-soaked,
+neon, GTA-6-inspired city called **Sin City**. You drive through the city, and each landmark you pass
+is a chapter of the portfolio. Inspired by, not copied: no game logos, no film names or music.
 
-Running order (edit in `src/data/film.ts`):
-
-| Beat | What's on screen | Shows |
-|---|---|---|
-| `c_open` | card | "A Piyush Kumar production" |
-| `s02_exit` | your clip: drone view, walking out of the club | Name + role |
-| `c_city` | card: "Bangalore" location card | Hook quote |
-| `s03_walk` | your clip: frontal walk with the duffel | About (lyric captions) |
-| `c_origin` | card | Origin stories + "I write a PRD" |
-| `s04_profile` | your clip: side profile | The numbers |
-| `k_drift` | **card, or `drift.mp4`** | The missions |
-| `k_chase` | **card, or `chase.mp4`** | Wanted ★★★★★ + skills |
-| `s05_rear` | your clip: walking to the car | Side quests |
-| `k_range` | **card, or `range.mp4`** | The playbook |
-| `s06_call` | your clip: the phone call | Experience + education |
-| `k_lookback` | **card, or `lookback.mp4`** | "Never look back." |
-| `s08_depart` | your clip: driving off | The End + credits |
-| `c_final` | card | Contact |
+The site adds all the words (city name, chapter numbers, your projects). **The footage must contain no text.**
 
 ## Settings for every clip
-- **All clips must be the same shape.** Your current video is portrait (9:16). On a laptop the site shows
-  portrait footage as a tall column with the text beside it. **16:9 at 1080p looks best**; if you switch,
-  re-make the whole set at 16:9 so the shots match.
-- **Download the full-quality 1080p file.** The current video is a 360×640 preview, so it looks soft on big screens.
-- No cigarettes, no text, and no signs with names. (The "…City" neon on the boulevard has been blurred out.)
-- Save into `footage/` with the exact file name, then run `python3 tools/build_film.py`.
+- **16:9 landscape, 1080p, 8 seconds.** Every clip in the same shape. (Your current video is portrait.
+  Shot 03 below re-makes it in 16:9 so the whole film matches.)
+- Download the **full-quality** file, not the preview.
+- Use 2–3 clear photos of yourself as the character reference in every clip.
+- Generate in order. Where Flow allows, start each clip from the last frame of the previous one.
+- Save each one into `footage/` with the exact file name below, and send them to Claude.
 
 ### Paste this at the start of EVERY prompt (character + world lock)
-> Same young man as the reference: dark wavy voluminous hair, thick eyebrows, small earring, silver chain; black leather biker jacket, white ribbed tank top, baggy light-wash blue jeans, black belt, chunky black combat boots. Cocky, confident music-video swagger. His car is a sleek black modern convertible sports car with a dark red leather interior and thin pink neon underglow. Setting: a neon coastal city at night, wet pavement with pink and teal reflections, palm trees, art-deco buildings. Cinematic 35mm, anamorphic flares, film grain, rich contrast. No text, no words, no logos, no signs with names, no watermarks, no cigarettes.
+> Same young man as the reference photos: dark wavy voluminous hair, thick eyebrows, small earring, silver chain; black leather biker jacket, white ribbed tank top, baggy light-wash blue jeans, black belt, chunky black combat boots. Confident, cool, action-hero calm. His car is a sleek black modern convertible sports car with a dark red leather interior and thin pink neon accent lights. Setting: Sin City, a fictional sun-soaked coastal metropolis: glass skyscrapers on a bay, art-deco hotels, palm-lined boulevards, wet roads reflecting pink, orange and teal light, golden-hour sunset turning to neon night. Hollywood action-trailer cinematography: anamorphic 2.39 look inside a 16:9 frame, lens flares, film grain, rich saturated colour, dramatic contrast. No text, no words, no logos, no readable signs, no watermarks, no cigarettes.
 
-## New clips (these replace the cards)
+---
 
-| File name | Prompt (add after the lock) |
-|---|---|
-| `drift.mp4` | Low-angle shot at night: the black convertible drifts sideways around a wide wet corner, tyre smoke glowing pink in the neon, palm trees whipping past. He is at the wheel, one hand on the steering wheel, calm. The camera whips around with the car. |
-| `chase.mp4` | Night boulevard with red and blue police lights flashing in the distance behind. Tracking shot beside the speeding convertible, wind in his hair, police cars far behind, light rain, motion blur. |
-| `lookback.mp4` | Close-up from the passenger side as he drives: he slowly turns his head to look back over his shoulder at the red and blue lights behind, then back at the road with a slight smirk. Slow motion. |
-| `range.mp4` | Rooftop at night with the neon skyline behind: he shoots a row of glass bottles on a ledge one by one, glass shattering in slow motion with sparks. No people are targeted. |
+| # | File name | Trailer beat | Prompt (add after the lock) | Site shows |
+|---|---|---|---|---|
+| 1 | `01-skyline.mp4` | Establishing shot | Epic aerial drone shot at golden hour: flying low over the bay toward the Sin City skyline, the sun setting behind the towers, palm-lined causeway below with traffic lights streaking. Slow, majestic push-in. | "Welcome to Sin City" |
+| 2 | `02-hero.mp4` | Hero intro | He stands leaning on the black convertible on a waterfront at sunset, arms crossed. The camera slowly arcs around him from behind to the front; he turns his head and looks straight into the lens. | Your name + role |
+| 3 | `03-walk.mp4` | The walk | Slow-motion frontal walk toward the camera down a wet neon boulevard at dusk, carrying a black duffel bag, palm trees and art-deco hotels behind. (Same as your current walk shot, in 16:9.) | About you |
+| 4 | `04-wheel.mp4` | Taking the wheel | Close-ups cut together: he drops into the driver's seat, hand turns the key, the dashboard lights up red, tail lights glow, the car pulls away from the kerb. | Your numbers |
+| 5 | `05-drift.mp4` | **The drift (hero stunt)** | Starts as a very high top-down aerial shot looking straight down on an empty neon intersection at night: the black convertible enters fast and drifts in a full sweeping arc, tyre smoke spiralling in pink light. The camera drops from high above all the way down to street level, ending low in front of the car as it straightens out and races straight toward the lens. | 01 The missions |
+| 6 | `06-boulevard.mp4` | Chase cam | Low rear chase-camera following the convertible at speed down the neon boulevard, passing landmarks: an art-deco hotel, a pier with a Ferris wheel, a glass tower. Motion blur, light trails. | Your projects, one per landmark |
+| 7 | `07-police.mp4` | Police chase | Night causeway: police cars with red and blue lights chase the convertible; a helicopter searchlight sweeps across it from above. Wide shot, then a fast tracking shot beside the car. | 02 Wanted + skills |
+| 8 | `08-lookback.mp4` | The look back | Inside the car, close-up from the passenger seat: wind in his hair, red and blue lights flashing behind. He slowly looks back over his shoulder with calm, cool confidence, then faces forward and floors it. Slow motion. | Side quests |
+| 9 | `09-jump.mp4` | Hollywood stunt | Sunset: the convertible launches over a rising drawbridge in slow motion, the sun behind it, sparks as it lands on the far side and keeps going. | 03 The playbook |
+| 10 | `10-rooftop.mp4` | The quiet moment | Night rooftop above the city: he stands at the edge looking over the glittering skyline, phone to his ear, jacket moving in the wind. The camera circles slowly. | 04 Experience |
+| 11 | `11-arrival.mp4` | Arrival | The convertible pulls up to a glass penthouse tower glowing with pink neon at night. He steps out and walks toward the entrance; the doors slide open; the camera follows from behind. | 05 Contact: "Let's build what's next" |
 
-## Re-shoot in HD (optional; save as one video, `film.mp4`)
-These are your current shots, in this order. Afterwards, update the start/end seconds in `film.config.json`.
-1. Top-down drone view: he walks out of the doors of an art-deco club under a fan-shaped neon sign and down the steps, carrying a black duffel.
-2. Long frontal walk toward the camera down the neon boulevard with the duffel.
-3. Side-profile tracking shot as he walks past palm trees.
-4. Rear tracking shot as he walks to the convertible and drops the duffel on the seat.
-5. He leans on the car and takes a phone call, looking up at the camera.
-6. He drives away while the camera pulls back and rises over the car.
+**If you can only make a few:** do 5 (the drift), 1 (the skyline) and 11 (the arrival) first. The site keeps
+its animated cards for anything that's missing.

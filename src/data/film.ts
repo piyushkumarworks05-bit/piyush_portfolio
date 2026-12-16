@@ -12,7 +12,7 @@ export type Beat = { id: string; vh: number; chapter: string };
 export const timeline: Beat[] = [
   { id: "c_open", vh: 150, chapter: "" },
   { id: "s02_exit", vh: 230, chapter: "" },
-  { id: "c_city", vh: 170, chapter: "Bangalore" },
+  { id: "c_city", vh: 170, chapter: "Sin City" },
   { id: "s03_walk", vh: 300, chapter: "Origin story" },
   { id: "c_origin", vh: 300, chapter: "Origin story" },
   { id: "s04_profile", vh: 300, chapter: "The record" },
