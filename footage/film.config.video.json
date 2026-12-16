@@ -1,0 +1,27 @@
+{
+  "fps": 24,
+  "width": 720,
+  "quality": 74,
+  "shots": [
+    { "id": "v_skyline",   "file": "garage.mp4", "start": 0.0, "end": 0.5 },
+    { "id": "v_lights",    "file": "garage.mp4", "start": 0.5, "end": 1.0 },
+    { "id": "v_garage",    "file": "garage.mp4", "start": 1.0, "end": 2.0 },
+    { "id": "v_bag",       "file": "garage.mp4", "start": 2.0, "end": 4.5 },
+    { "id": "v_key",       "file": "garage.mp4", "start": 4.5, "end": 5.5 },
+    { "id": "v_out",       "file": "garage.mp4", "start": 5.5, "end": 6.04 },
+
+    { "id": "s02_exit",    "file": "film.mp4", "start": 1.0,   "end": 1.958 },
+    { "id": "s03_walk",    "file": "film.mp4", "start": 1.958, "end": 3.0,
+      "blur": [{ "box": [0, 0.12, 0.34, 0.44], "from": 0, "to": 9 }] },
+    { "id": "s04_profile", "file": "film.mp4", "start": 3.0,   "end": 3.9,
+      "blur": [{ "box": [0, 0.12, 0.27, 0.44], "from": 0, "to": 0.5 }] },
+    { "id": "s05_rear",    "file": "film.mp4", "start": 3.9,   "end": 4.6 },
+    { "id": "s06_call",    "file": "film.mp4", "start": 4.6,   "end": 5.46 },
+    { "id": "s08_depart",  "file": "film.mp4", "start": 7.2,   "end": 8.04 },
+
+    { "id": "k_drift",     "file": "drift.mp4" },
+    { "id": "k_chase",     "file": "chase.mp4" },
+    { "id": "k_lookback",  "file": "lookback.mp4" },
+    { "id": "k_range",     "file": "range.mp4" }
+  ]
+}

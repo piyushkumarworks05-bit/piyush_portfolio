@@ -166,71 +166,67 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
         </div>
       </Screen>
 
-      {/* ================= SUNSET SKYLINE: the city ================= */}
-      <Screen shot="v_skyline" a={0} b={1} className="ov-center">
-        <p className="hud ov-kick rv">Welcome to</p>
-        <h2 className="title-slam ov-city slam rv" style={S(1)}>Sin City</h2>
+      {/* ================= 1 · THE ENTRANCE ================= */}
+      <Screen shot="sb01" a={0.08} b={1} className="ov-center">
+        <p className="hud ov-kick rv">Welcome to the</p>
+        <h2 className="title-slam ov-city slam rv" style={S(1)}>City of Sins</h2>
         <p className="hud ov-small rv" style={S(3)}>Population: one builder · Real address: Bangalore</p>
       </Screen>
-
-      {/* ================= LIGHT TRAILS: the name ================= */}
-      <Screen shot="v_lights" a={0} b={1} className="ov-center">
+      <Screen shot="sb02" a={0} b={1} className="ov-center">
         <p className="ov-kick rv">Starring</p>
         <h1 className="title-slam sunset-text ov-name slam rv" style={S(1)}>
           {profile.firstName} {profile.lastName}
         </h1>
       </Screen>
-
-      {/* ================= GARAGE WALK: who ================= */}
-      <Screen shot="v_garage" a={0} b={1} className="ov-lyric">
+      <Screen shot="sb03" a={0} b={1} className="ov-lyric">
         <p className="hud ov-role rv">{profile.role}</p>
         <p className="ov-body rv" style={S(1)}>{profile.oneLine}</p>
       </Screen>
+      <Screen shot="sb04" a={0} b={1} className="ov-lyric">
+        <p className="title-slam ov-quote slam rv">&ldquo;{profile.hook}&rdquo;</p>
+      </Screen>
 
-      {/* ================= THE BAG: the numbers ================= */}
-      {split("v_bag", filmStats.length).map(({ a, b, last }, i) => (
-        <Screen key={filmStats[i][1]} shot="v_bag" a={a} b={b} hold={last} className="ov-stat">
+      {/* ================= 2 · THE PICKUP · 01 ORIGIN ================= */}
+      <Screen shot="sb05" a={0} b={1} className="ov-lyric">
+        <Chap n="01" title="Origin story" kicker="The keys were handed over early" />
+      </Screen>
+      {(["sb06", "sb07", "sb08"] as const).map((id, i) =>
+        about.stories[i] ? (
+          <Screen key={id} shot={id} a={0} b={1} className="ov-lyric">
+            <p className="hud ov-kick rv">Exhibit {pad2(i + 1)} · {about.stories[i].label}</p>
+            <p className="ov-story rv" style={S(1)}>{about.stories[i].text}</p>
+          </Screen>
+        ) : null
+      )}
+
+      {/* ================= 3 · THE IGNITION ================= */}
+      <Screen shot="sb09" a={0} b={1} className="ov-lyric">
+        <p className="title-slam neon-pink ov-quote slam rv">{about.punchline}</p>
+        <p className="ov-small-body rv" style={S(2)}>{about.closing}</p>
+      </Screen>
+      {about.quote.split(". ").map((line, i, arr) => {
+        const w = split("sb10", arr.length)[i];
+        return (
+          <Screen key={line} shot="sb10" a={w.a} b={w.b} hold={w.last} className="ov-lyric">
+            <p className={`title-slam ov-hit slam rv ${w.last ? "sunset-text" : "text-cream"}`}>{line.replace(/\.$/, "")}.</p>
+          </Screen>
+        );
+      })}
+      {split("sb11", filmStats.length).map(({ a, b, last }, i) => (
+        <Screen key={filmStats[i][1]} shot="sb11" a={a} b={b} hold={last} className="ov-stat">
           <b className="title-slam sunset-text slam rv">{filmStats[i][0]}</b>
           <span className="hud rv" style={S(1)}>{filmStats[i][1]}</span>
         </Screen>
       ))}
 
-      {/* ================= THE KEY: engineer / analyst / builder ================= */}
-      {about.quote.split(". ").map((line, i, arr) => {
-        const w = split("v_key", arr.length)[i];
+      {/* ================= 4 · ACROSS THE BAY · 02 MISSIONS ================= */}
+      <Screen shot="sb12" a={0} b={1} className="ov-center">
+        <Chap n="02" title="The missions" kicker={`${missions.length} products · shipped with AI`} />
+      </Screen>
+      {missions.slice(0, 5).map((m, i) => {
+        const id = ["sb13", "sb14", "sb15", "sb16", "sb17"][i];
         return (
-          <Screen key={line} shot="v_key" a={w.a} b={w.b} hold={w.last} className="ov-lyric">
-            <p className={`title-slam ov-hit slam rv ${w.last ? "sunset-text" : "text-cream"}`}>{line.replace(/\.$/, "")}.</p>
-          </Screen>
-        );
-      })}
-
-      {/* ================= DRIVING OUT: the hook ================= */}
-      <Screen shot="v_out" a={0} b={1} className="ov-center">
-        <p className="title-slam ov-quote slam rv">&ldquo;{profile.hook}&rdquo;</p>
-      </Screen>
-
-      {/* ================= 01 ORIGIN ================= */}
-      <Screen shot="s02_exit" a={0} b={1} className="ov-lyric">
-        <Chap n="01" title="Origin story" kicker="Why I build" />
-      </Screen>
-      {split("s03_walk", about.stories.length).map(({ a, b, last }, i) => (
-        <Screen key={about.stories[i].label} shot="s03_walk" a={a} b={b} hold={last} className="ov-lyric">
-          <p className="hud ov-kick rv">Exhibit {pad2(i + 1)}</p>
-          <p className="ov-story rv" style={S(1)}>{about.stories[i].text}</p>
-        </Screen>
-      ))}
-      <Screen shot="s04_profile" a={0} b={1} className="ov-lyric">
-        <p className="title-slam neon-pink ov-quote slam rv">{about.punchline}</p>
-        <p className="ov-small-body rv" style={S(2)}>{about.closing}</p>
-      </Screen>
-
-      {/* ================= 02 MISSIONS ================= */}
-      {!have.has("k_drift") && <Card id="k_drift" kind="drift" />}
-      {[null, ...missions].map((m, i, arr) => {
-        const w = split("k_drift", arr.length)[i];
-        return m ? (
-          <Screen key={m.id} shot="k_drift" a={w.a} b={w.b} hold={w.last} className="ov-panel">
+          <Screen key={m.id} shot={id} a={0.06} b={1} className="ov-panel">
             <div className="panel">
               <p className="led-kick rv">● Mission {m.number} / {pad2(missions.length)} <em>{m.status}</em></p>
               <h3 className="led-title rv" style={S(1)}>{m.name}</h3>
@@ -242,13 +238,11 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
               </div>
             </div>
           </Screen>
-        ) : (
-          <Screen key="missions-title" shot="k_drift" a={w.a} b={w.b} className="ov-center">
-            <Chap n="02" title="The missions" kicker={`${missions.length} products · shipped with AI`} />
-          </Screen>
         );
       })}
-      <Screen shot="s05_rear" a={0} b={1} className="ov-panel">
+
+      {/* ================= 5 · THE DELIVERY ================= */}
+      <Screen shot="sb18" a={0.06} b={1} className="ov-panel">
         <div className="panel">
           <p className="led-kick rv">● Side quests</p>
           {sideQuests.map((q, k) => (
@@ -262,14 +256,26 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
           ))}
         </div>
       </Screen>
-
-      {/* ================= 03 ARSENAL (police chase) ================= */}
-      {!have.has("k_chase") && <Card id="k_chase" kind="siren" />}
-      <Screen shot="k_chase" a={0} b={0.3} className="ov-lyric">
-        <p className="wanted rv" aria-label="Wanted level 5">★★★★★</p>
-        <Chap n="03" title="Wanted" kicker="by every team that ships" />
+      <Screen shot="sb19" a={0} b={1} className="ov-lyric">
+        <Chap n="03" title="The playbook" kicker={playbook.quote} />
       </Screen>
-      <Screen shot="k_chase" a={0.3 + 12 / vhOf("k_chase")} b={1} hold className="ov-panel">
+      {playbook.steps.map((st, i) => {
+        const w = split("sb20", playbook.steps.length)[i];
+        return (
+          <Screen key={st.step} shot="sb20" a={w.a} b={w.b} hold={w.last} className="ov-step">
+            <span className="hud rv">✕ {st.target}</span>
+            <b className="title-slam sunset-text slam rv" style={S(1)}>{pad2(i + 1)} {st.step}</b>
+            <p className="rv" style={S(2)}>{st.detail}</p>
+          </Screen>
+        );
+      })}
+
+      {/* ================= 6 · THE SETUP · 04 ARSENAL ================= */}
+      <Screen shot="sb21" a={0} b={1} className="ov-lyric">
+        <p className="wanted rv" aria-label="Wanted level 5">★★★★★</p>
+        <Chap n="04" title="Wanted" kicker="by every team that ships" />
+      </Screen>
+      <Screen shot="sb22" a={0.04} b={1} className="ov-panel">
         <div className="panel wide">
           <p className="led-kick rv">● The arsenal</p>
           <p className="led-big small rv" style={S(1)}>&ldquo;{skills.quote}&rdquo;</p>
@@ -284,67 +290,56 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
         </div>
       </Screen>
 
-      {/* ================= 04 PLAYBOOK (target range) ================= */}
-      {!have.has("k_range") && <Card id="k_range" kind="range" />}
-      {[null, ...playbook.steps].map((st, i, arr) => {
-        const w = split("k_range", arr.length)[i];
-        return st ? (
-          <Screen key={st.step} shot="k_range" a={w.a} b={w.b} hold={w.last} className="ov-step">
-            <span className="hud rv">✕ {st.target}</span>
-            <b className="title-slam sunset-text slam rv" style={S(1)}>{pad2(i)} {st.step}</b>
-            <p className="rv" style={S(2)}>{st.detail}</p>
-          </Screen>
-        ) : (
-          <Screen key="playbook-title" shot="k_range" a={w.a} b={w.b} className="ov-center">
-            <Chap n="04" title="The playbook" kicker={playbook.quote} />
-          </Screen>
-        );
-      })}
-
-      {/* ================= 05 EXPERIENCE (the phone call) ================= */}
-      {[null, ...experience.jobs, "edu" as const].map((j, i, arr) => {
-        const w = split("s06_call", arr.length)[i];
-        if (j === null)
-          return (
-            <Screen key="exp-title" shot="s06_call" a={w.a} b={w.b} className="ov-lyric">
-              <Chap n="05" title="Previously" kicker="📞 Incoming call · in the real world" />
-            </Screen>
-          );
-        if (j === "edu")
-          return (
-            <Screen key="edu" shot="s06_call" a={w.a} b={w.b} hold className="ov-panel">
-              <div className="panel">
-                <p className="led-kick rv">● Education</p>
-                <h3 className="led-title sm rv" style={S(1)}>{education.school}</h3>
-                <p className="led-sub rv" style={S(2)}>{education.degree} · {education.dates}</p>
-              </div>
-            </Screen>
-          );
-        return (
-          <Screen key={j.company} shot="s06_call" a={w.a} b={w.b} className="ov-panel">
-            <div className="panel">
-              <p className="led-kick rv">● {j.dates} · {j.place}</p>
-              <h3 className="led-title sm rv" style={S(1)}>{j.company}</h3>
-              <p className="led-sub rv" style={S(2)}>{j.title}</p>
-              <ul className="led-points">
-                {j.points.map((pt, k) => (
-                  <li key={pt} className="rv" style={S(k + 3)}><Rich text={pt} /></li>
-                ))}
-              </ul>
-            </div>
-          </Screen>
-        );
-      })}
-      <Screen shot="k_lookback" a={0} b={1} className="ov-lyric">
+      {/* ================= 7 · THE PURSUIT · 05 EXPERIENCE ================= */}
+      <Screen shot="sb24" a={0} b={1} className="ov-lyric">
+        <Chap n="05" title="Previously" kicker="Rap sheet · in the real world" />
+      </Screen>
+      {experience.jobs.slice(0, 2).map((j, i) => (
+        <Screen key={j.company} shot={["sb25", "sb26"][i]} a={0.04} b={1} className="ov-panel">
+          <div className="panel">
+            <p className="led-kick rv">● {j.dates} · {j.place}</p>
+            <h3 className="led-title sm rv" style={S(1)}>{j.company}</h3>
+            <p className="led-sub rv" style={S(2)}>{j.title}</p>
+            <ul className="led-points">
+              {j.points.map((pt, k) => (
+                <li key={pt} className="rv" style={S(k + 3)}><Rich text={pt} /></li>
+              ))}
+            </ul>
+          </div>
+        </Screen>
+      ))}
+      <Screen shot="sb27" a={0.04} b={1} className="ov-panel">
+        <div className="panel">
+          <p className="led-kick rv">● Education</p>
+          <h3 className="led-title sm rv" style={S(1)}>{education.school}</h3>
+          <p className="led-sub rv" style={S(2)}>{education.degree} · {education.dates}</p>
+        </div>
+      </Screen>
+      <Screen shot="sb28" a={0} b={1} className="ov-lyric">
         <p className="title-slam ov-quote text-cream slam rv">Never look back.</p>
         <p className="ov-small-body rv" style={S(2)}>{experience.caption}</p>
       </Screen>
 
-      {/* ================= 06 CONTACT ================= */}
-      <Screen shot="s08_depart" a={0} b={0.3} className="ov-lyric">
+      {/* ================= 8 · THE STOP · 9 · THE ARREST · 06 CONTACT ================= */}
+      <Screen shot="sb29" a={0} b={1} className="ov-center">
+        <p className="hud ov-kick rv">Road closed</p>
+        <h2 className="title-slam ov-quote slam rv" style={S(1)}>End of the road?</h2>
+      </Screen>
+      <Screen shot="sb30" a={0} b={1} className="ov-center">
+        <p className="title-slam ov-quote text-cream slam rv">Eight cruisers. One builder.</p>
+        <p className="title-slam sunset-text ov-quote slam rv" style={S(2)}>Zero panic.</p>
+      </Screen>
+      <Screen shot="sb31" a={0} b={1} className="ov-lyric">
+        <p className="title-slam ov-quote slam rv">Works best under pressure.</p>
+      </Screen>
+      <Screen shot="sb34" a={0} b={1} className="ov-center">
+        <h2 className="title-slam sunset-text ov-end slam rv">Caught.</h2>
+        <p className="hud ov-small rv" style={S(2)}>Finally, someone did.</p>
+      </Screen>
+      <Screen shot="sb36" a={0} b={0.3} className="ov-lyric">
         <h2 className="title-slam sunset-text ov-end slam rv">The End</h2>
       </Screen>
-      <Screen shot="s08_depart" a={0.3 + 12 / vhOf("s08_depart")} b={1} className="ov-credits">
+      <Screen shot="sb36" a={0.3 + 12 / vhOf("sb36")} b={1} className="ov-credits">
         {credits.map((c, i) => (
           <div key={c.role} className="rv" style={S(i)}>
             <p className="hud">{c.role}</p>
@@ -354,7 +349,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       </Screen>
       <Card id="c_final" kind="sunset" />
       <Screen shot="c_final" a={0} b={1} hold className="ov-center ov-contact">
-        <p className="hud ov-kick rv">06 · Post-credits scene</p>
+        <p className="hud ov-kick rv">06 · Post-credits scene · You caught him. Now hire him.</p>
         <h2 className="title-slam ov-quote slam rv" style={S(1)}>{contact.heading}</h2>
         <p className="ov-small-body rv" style={S(2)}>{contact.text}</p>
         <div className="led-actions big rv" style={S(3)}>
@@ -411,7 +406,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       {!ready && (
         <div className="film-loader">
           <p className="hud ov-kick">{profile.name}</p>
-          <p className="title-slam sunset-text text-6xl sm:text-8xl">Sin City</p>
+          <p className="title-slam sunset-text text-6xl sm:text-8xl">City of Sins</p>
           <div className="ld-bar"><i style={{ transform: `scaleX(${loaded})` }} /></div>
           <p className="hud text-xs text-cream/60">Loading the city · {Math.round(loaded * 100)}%</p>
         </div>

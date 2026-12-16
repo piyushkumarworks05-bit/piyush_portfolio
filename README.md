@@ -6,17 +6,19 @@ full-screen trailer cards (location card, drift, police chase, look-back, target
 flashes and title slams. The portfolio text appears over each beat.
 In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/#resume`).
 
-## 🎬 The trailer (how it works)
-1. Your videos live in `footage/`: `garage.mp4` (the sunset garage clip, GTA logo already removed),
-   `film.mp4` (the night city clip), plus the effect shots `chase.mp4` and `lookback.mp4`.
-2. `film.config.json` says which seconds of which video become each shot. Run
-   `python3 tools/build_film.py` to cut them into frames in `public/film/`.
-3. Running order, how long each beat lasts while scrolling, and the nav-bar chapters: `src/data/film.ts`.
-4. Smooth scrolling is Lenis (switched off automatically for people who prefer reduced motion).
-5. Drift and target range are animated cards until you add `footage/drift.mp4` / `footage/range.mp4`
-   (prompts in **`FLOW_PROMPTS.md`**).
-6. A logo or sign on a wall behind you? `python3 tools/clean_plate.py in.mp4 out.mp4 --box x,y,w,h --from s --to s`
-   blurs the wall and keeps you sharp (the camera must be still in that part).
+## 🎬 The trailer: "City of Sins" (how it works)
+1. The film is your 36-shot storyboard. Its stills live in `footage/storyboard/NN.jpg`
+   (shots 32, 33 and 35, the cigarette ones, are left out).
+2. `film.config.json` gives every shot a slow camera move: `"move": [zoom0, x0, y0, zoom1, x1, y1]`.
+   x/y is the point of the picture kept in the middle, which matters on phones.
+   Run `python3 tools/build_film.py` to rebuild `public/film/`.
+3. **When you have real video for a shot**, drop it in `footage/` and swap that shot's
+   `"image"`/`"move"` for `"file": "myclip.mp4"` (plus `"start"`/`"end"` seconds if needed).
+   The old video set-up is saved in `footage/film.config.video.json`.
+4. Running order, how long each shot lasts while scrolling, and the nav-bar chapters: `src/data/film.ts`.
+   The words on each shot: `src/film/FilmMode.tsx` (the wording itself is in `src/data/content.ts`).
+5. Smooth scrolling is Lenis (switched off automatically for people who prefer reduced motion).
+6. A logo or sign on a wall behind you in a video? `python3 tools/clean_plate.py in.mp4 out.mp4 --box x,y,w,h --from s --to s`.
 
 If `public/film/` is ever deleted, the site falls back to the interactive photo version.
 

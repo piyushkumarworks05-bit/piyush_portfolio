@@ -4,10 +4,10 @@
    with data-surf are pinned onto a tracked billboard/screen in the footage with a
    perspective transform, so the text looks printed onto the surface. */
 
-export type Manifest = { fps: number; width: number; height: number; version?: string; shots: { id: string; frames: number }[] };
+export type Manifest = { fps: number; width: number; height: number; version?: string; shots: { id: string; frames: number; move?: number[] }[] };
 export type Quad = number[]; // x0,y0 (TL) x1,y1 (TR) x2,y2 (BR) x3,y3 (BL), normalised 0..1
 export type Tracks = Record<string, Record<string, (Quad | null)[]>>;
-export type Seg = { id: string; frames: number; start: number; end: number; vh: number };
+export type Seg = { id: string; frames: number; start: number; end: number; vh: number; move?: number[] };
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const pad = (i: number) => String(i).padStart(4, "0");
@@ -82,8 +82,8 @@ export function startFilm(opts: {
   const segs: Seg[] = [];
   let acc = 0;
   for (const s of timeline) {
-    const frames = manifest.shots.find((m) => m.id === s.id)?.frames ?? 0;
-    segs.push({ id: s.id, frames, start: acc, end: acc + s.vh, vh: s.vh });
+    const m = manifest.shots.find((x) => x.id === s.id);
+    segs.push({ id: s.id, frames: m?.frames ?? 0, move: m?.move, start: acc, end: acc + s.vh, vh: s.vh });
     acc += s.vh;
   }
   const TOTAL = acc;
@@ -214,7 +214,19 @@ export function startFilm(opts: {
   }
   const cover = () => Math.max(SW / manifest.width, SH / manifest.height);
   let push = 1; // slow push-in over each shot, trailer style
+  let cam: number[] | null = null; // still shots: [zoom, focusX, focusY] of the camera move
   function layout() {
+    if (cam && !split) {
+      const s = cover() * cam[0];
+      const w = manifest.width * s, h = manifest.height * s;
+      rect = {
+        x: w >= SW ? clamp(SW / 2 - cam[1] * w, SW - w, 0) : (SW - w) / 2,
+        y: h >= SH ? clamp(SH / 2 - cam[2] * h, SH - h, 0) : (SH - h) / 2,
+        w,
+        h,
+      };
+      return;
+    }
     if (split) {
       const h = SH * push, w = (SH * manifest.width) / manifest.height;
       const x = Math.max(SW * 0.42, Math.min(SW - w - SW * 0.04, SW * 0.7 - w / 2));
@@ -253,6 +265,13 @@ export function startFilm(opts: {
     const np = reduced ? 1 : 1 + 0.07 * t;
     if (Math.abs(np - push) > 0.0004) dirty = true;
     push = np;
+    if (seg.move) {
+      // ease the camera move so each still feels like a dolly shot, not a slideshow
+      const m = seg.move, e = reduced ? 0.5 : t * t * (3 - 2 * t) * 0.85 + t * 0.15;
+      const c = [m[0] + (m[3] - m[0]) * e, m[1] + (m[4] - m[1]) * e, m[2] + (m[5] - m[2]) * e];
+      if (!cam || c.some((x, i) => Math.abs(x - cam![i]) > 0.0002)) dirty = true;
+      cam = c;
+    } else cam = null;
     const f = t * (seg.frames - 1);
 
     // which decoded frames are wanted soon (around the position, ahead of the motion)

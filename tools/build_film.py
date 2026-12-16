@@ -195,6 +195,20 @@ def smooth(s, r=2):
     return [q.round(5).ravel().tolist() for q in out]
 
 
+def still(src: Path, dst: Path) -> int:
+    """A storyboard still: one WebP frame, kept at its own size (max 1920 wide).
+    The site animates it with the shot's "move" (a slow camera push/pan)."""
+    if dst.exists():
+        shutil.rmtree(dst)
+    dst.mkdir(parents=True)
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-i", str(src), "-vf", "scale='min(1920,iw)':-2:flags=lanczos",
+         "-c:v", "libwebp", "-quality", str(CFG.get("still_quality", 82)), str(dst / "0000.webp")],
+        check=True,
+    )
+    return 1
+
+
 def main():
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg is not installed.")
@@ -204,13 +218,16 @@ def main():
     manifest = {"fps": CFG["fps"], "width": CFG["width"], "version": str(int(time.time())), "shots": []}
     tracks = {}
     for shot in CFG["shots"]:
-        src = FOOTAGE / shot["file"]
+        src = FOOTAGE / (shot.get("image") or shot["file"])
         if not src.exists():
             print(f"  -  {shot['id']}: {src.name} not found, skipped")
             continue
         print(f"  ▸ {shot['id']}: {src.name} {shot.get('start', '')}-{shot.get('end', '')}")
-        n = extract(src, OUT / shot["id"], shot)
-        manifest["shots"].append({"id": shot["id"], "frames": n})
+        n = still(src, OUT / shot["id"]) if shot.get("image") else extract(src, OUT / shot["id"], shot)
+        entry = {"id": shot["id"], "frames": n}
+        if shot.get("move"):
+            entry["move"] = shot["move"]
+        manifest["shots"].append(entry)
         print(f"      {n} frames")
         if shot.get("surfaces"):
             tracks[shot["id"]] = track(OUT / shot["id"], shot["surfaces"])
