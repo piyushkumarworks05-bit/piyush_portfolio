@@ -7,18 +7,18 @@ flashes and title slams. The portfolio text appears over each beat.
 In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/#resume`).
 
 ## 🎬 The trailer: "City of Sins" (how it works)
-1. The film is your 36-shot storyboard. Its stills live in `footage/storyboard/NN.jpg`
-   (shots 32, 33 and 35, the cigarette ones, are left out).
-2. `film.config.json` gives every shot a slow camera move: `"move": [zoom0, x0, y0, zoom1, x1, y1]`.
-   x/y is the point of the picture kept in the middle, which matters on phones.
-   Run `python3 tools/build_film.py` to rebuild `public/film/`.
-3. **When you have real video for a shot**, drop it in `footage/` and swap that shot's
-   `"image"`/`"move"` for `"file": "myclip.mp4"` (plus `"start"`/`"end"` seconds if needed).
-   The old video set-up is saved in `footage/film.config.video.json`.
-4. Running order, how long each shot lasts while scrolling, and the nav-bar chapters: `src/data/film.ts`.
-   The words on each shot: `src/film/FilmMode.tsx` (the wording itself is in `src/data/content.ts`).
-5. Smooth scrolling is Lenis (switched off automatically for people who prefer reduced motion).
-6. A logo or sign on a wall behind you in a video? `python3 tools/clean_plate.py in.mp4 out.mp4 --box x,y,w,h --from s --to s`.
+1. Your 9 clips live in `footage/clips/01.mp4 … 09.mp4` (one per storyboard sequence).
+2. `film.config.json` says which seconds of which clip become each shot, plus:
+   `blur` (hides the AI generator's little sparkle watermark), `crop` (removes black bars) and
+   `move` (slow push-in; the x value keeps you centred on phones).
+   All cigarette moments are cut out. Rebuild with `python3 tools/build_film.py`.
+3. Running order and scroll length of each shot (about 50 = one second of video at real speed;
+   the heroic moments get more): `src/data/film.ts`. Words on each shot: `src/film/FilmMode.tsx`,
+   wording itself: `src/data/content.ts`. Your photo on the last screen: `public/img/piyush-cutout.webp`.
+4. Smooth scrolling is Lenis with touch momentum (one swipe carries the film forward on phones);
+   it switches off for people who prefer reduced motion.
+5. The storyboard stills (`footage/storyboard/`) and the older set-up
+   (`footage/film.config.video.json`) are kept as a backup.
 
 If `public/film/` is ever deleted, the site falls back to the interactive photo version.
 

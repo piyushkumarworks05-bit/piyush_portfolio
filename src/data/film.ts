@@ -1,57 +1,56 @@
 /* =====================================================================
    CITY OF SINS — the running order of the scroll film, top to bottom.
-   Every "sbNN" beat is shot NN of the storyboard (footage/storyboard/NN.jpg;
-   its camera move is in film.config.json). "c.." ids are title cards.
+   Every "vNN" beat is one shot cut from your clips in footage/clips
+   (which seconds of which clip: film.config.json). "c.." ids are title cards.
    vh = how much scrolling the beat takes (100 = one screen). Bigger = slower.
+   About 50vh per second of video plays at real speed; the few heroic
+   moments (the slide, the stare, the glance, the surround) get extra.
    chapter = which navigation-bar chapter is lit while it plays.
    ===================================================================== */
 export type Beat = { id: string; vh: number; chapter: string };
 
 export const timeline: Beat[] = [
-  { id: "c_open", vh: 70, chapter: "Intro" },
-  // 1 · THE ENTRANCE
-  { id: "sb01", vh: 120, chapter: "Intro" }, // threshold
-  { id: "sb02", vh: 90, chapter: "Intro" }, // in stride
-  { id: "sb03", vh: 110, chapter: "Intro" }, // eye line
-  { id: "sb04", vh: 90, chapter: "Intro" }, // the left arc
+  { id: "c_open", vh: 60, chapter: "Intro" },
+  // 1 · THE ENTRANCE (one continuous 8 s walk-in)
+  { id: "v01", vh: 330, chapter: "Intro" },
   // 2 · THE PICKUP
-  { id: "sb05", vh: 90, chapter: "Origin" }, // keys
-  { id: "sb06", vh: 110, chapter: "Origin" }, // the weight
-  { id: "sb07", vh: 110, chapter: "Origin" }, // back to the car
-  { id: "sb08", vh: 110, chapter: "Origin" }, // rear bench
+  { id: "v02", vh: 80, chapter: "Origin" }, // keys
+  { id: "v03", vh: 110, chapter: "Origin" }, // the weight
+  { id: "v04", vh: 110, chapter: "Origin" }, // back to the car
+  { id: "v05", vh: 110, chapter: "Origin" }, // rear bench
   // 3 · THE IGNITION
-  { id: "sb09", vh: 110, chapter: "Origin" }, // driver's door
-  { id: "sb10", vh: 170, chapter: "Origin" }, // behind the wheel
-  { id: "sb11", vh: 240, chapter: "Origin" }, // turn the key: the gauges
-  { id: "sb12", vh: 90, chapter: "Missions" }, // short slide
+  { id: "v06", vh: 110, chapter: "Origin" }, // driver's door
+  { id: "v07", vh: 120, chapter: "Origin" }, // behind the wheel
+  { id: "v08", vh: 130, chapter: "Origin" }, // the gear stick: the numbers
+  { id: "v09", vh: 150, chapter: "Missions" }, // ★ the slide, tyre smoke
   // 4 · ACROSS THE BAY
-  { id: "sb13", vh: 130, chapter: "Missions" }, // clear of the gate
-  { id: "sb14", vh: 130, chapter: "Missions" }, // the long curve
-  { id: "sb15", vh: 130, chapter: "Missions" }, // open road
-  { id: "sb16", vh: 130, chapter: "Missions" }, // the junction
+  { id: "v10", vh: 120, chapter: "Missions" }, // clear of the gate
+  { id: "v11", vh: 120, chapter: "Missions" }, // the bridge
+  { id: "v12", vh: 120, chapter: "Missions" }, // open road
+  { id: "v13", vh: 120, chapter: "Missions" }, // the junction
   // 5 · THE DELIVERY
-  { id: "sb17", vh: 130, chapter: "Missions" }, // the pier
-  { id: "sb18", vh: 140, chapter: "Missions" }, // retrieve the bag
-  { id: "sb19", vh: 90, chapter: "Playbook" }, // the last few steps
-  { id: "sb20", vh: 330, chapter: "Playbook" }, // change of hands
+  { id: "v14", vh: 120, chapter: "Missions" }, // the pier
+  { id: "v15", vh: 120, chapter: "Missions" }, // retrieve the bag
+  { id: "v16", vh: 90, chapter: "Playbook" }, // the last few steps
+  { id: "v17", vh: 150, chapter: "Playbook" }, // ★ change of hands
   // 6 · THE SETUP
-  { id: "sb21", vh: 110, chapter: "Arsenal" }, // reflected lights
-  { id: "sb22", vh: 220, chapter: "Arsenal" }, // recognition
-  { id: "sb23", vh: 60, chapter: "Arsenal" }, // back inside the car
-  { id: "sb24", vh: 90, chapter: "Experience" }, // the first siren
+  { id: "v18", vh: 90, chapter: "Arsenal" }, // police lights in his sunglasses
+  { id: "v19", vh: 150, chapter: "Arsenal" }, // ★ recognition
+  { id: "v20", vh: 70, chapter: "Arsenal" }, // back inside the car
+  { id: "v21", vh: 110, chapter: "Experience" }, // the first siren
   // 7 · THE PURSUIT
-  { id: "sb25", vh: 150, chapter: "Experience" }, // the glance
-  { id: "sb26", vh: 150, chapter: "Experience" }, // coastal bend
-  { id: "sb27", vh: 110, chapter: "Experience" }, // under the beam
-  { id: "sb28", vh: 100, chapter: "Experience" }, // toward the towers
+  { id: "v22", vh: 140, chapter: "Experience" }, // ★ the glance
+  { id: "v23", vh: 130, chapter: "Experience" }, // coastal bend
+  { id: "v24", vh: 110, chapter: "Experience" }, // under the searchlight
+  { id: "v25", vh: 100, chapter: "Experience" }, // toward the towers
   // 8 · THE STOP
-  { id: "sb29", vh: 80, chapter: "Contact" }, // road closed
-  { id: "sb30", vh: 110, chapter: "Contact" }, // surrounded
-  { id: "sb31", vh: 90, chapter: "Contact" }, // out of the car
-  // 9 · THE ARREST (no cigarette shots)
-  { id: "sb34", vh: 100, chapter: "Contact" }, // two clicks
-  { id: "sb36", vh: 190, chapter: "Contact" }, // led away
-  { id: "c_final", vh: 160, chapter: "Contact" },
+  { id: "v26", vh: 80, chapter: "Contact" }, // road closed
+  { id: "v27", vh: 130, chapter: "Contact" }, // ★ surrounded
+  { id: "v28", vh: 70, chapter: "Contact" }, // out of the car
+  // 9 · THE ARREST
+  { id: "v30", vh: 100, chapter: "Contact" }, // ★ two clicks
+  { id: "v31", vh: 170, chapter: "Contact" }, // led away
+  { id: "c_final", vh: 150, chapter: "Contact" },
 ];
 
 /* the navigation bar: number + label, in the order they play */

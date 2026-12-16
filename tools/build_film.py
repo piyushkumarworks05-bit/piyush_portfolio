@@ -42,7 +42,15 @@ def extract(src: Path, dst: Path, shot: dict) -> int:
         pre += ["-ss", str(shot["start"])]
     if "end" in shot:
         pre += ["-to", str(shot["end"])]
-    chain = "[0:v]null[v0]"
+    # "crop": [top, bottom] fractions to cut off (black letterbox bars); the picture is
+    # re-cropped at the same aspect and scaled back up, so the bars vanish
+    if shot.get("crop"):
+        t, b = shot["crop"]
+        k = 1 - t - b
+        chain = (f"[0:v]crop=iw*{k}:ih*{k}:iw*{(1 - k) / 2}:ih*{t},"
+                 f"scale=trunc(iw/{k}/2)*2:trunc(ih/{k}/2)*2:flags=lanczos,setsar=1[v0]")
+    else:
+        chain = "[0:v]null[v0]"
     last = "v0"
     for k, b in enumerate(shot.get("blur", [])):
         x, y, w, h = b["box"]

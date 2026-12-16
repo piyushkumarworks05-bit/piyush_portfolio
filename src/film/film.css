@@ -311,7 +311,7 @@ html.film-on #root { height: auto; }
 .film.portrait .ov-lyric, .film.portrait .ov-intro { padding-bottom: 16vh; }
 .film.portrait .skill-grid { grid-template-columns: 1fr; gap: 8px; }
 .film.portrait .skill-grid span { font-size: 12px; }
-.film.portrait .panel { max-height: 74vh; overflow: auto; }
+/* never a scroll box: a panel that scrolls on its own swallows the first swipe */
 
 @media (prefers-reduced-motion: reduce) {
   .is-on .slam, .film-grain, .card-lines, .card-strobe, .card-rings, .letterbox::before, .letterbox::after { animation: none; }
@@ -422,3 +422,57 @@ html.lenis, html.lenis body { height: auto; }
 .ov-name { white-space: nowrap; font-size: clamp(52px, 11vw, 180px); }
 .film.split .ov-name { font-size: clamp(48px, 7vw, 120px); }
 .ov-credit + .scroll-cue { bottom: 12vh; }
+
+/* ============ reference-style wide titles (extended, tracked, neon edge) ============ */
+.wide-title {
+  font-family: "Michroma", var(--font-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 0 2px #fff, 0 0 18px rgba(255, 120, 200, 0.75), 0 0 42px rgba(255, 46, 136, 0.45), 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+.wide-title.ov-city { font-size: clamp(30px, 7.4vw, 120px); transform: none; letter-spacing: 0.12em; }
+.wide-title.ov-chap { font-size: clamp(26px, 5.4vw, 84px); }
+.wide-title.ov-quote { font-size: clamp(22px, 4.2vw, 64px); max-width: none; }
+.is-on .wide-title { animation: widein 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes widein { from { letter-spacing: 0.5em; opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
+.chap-num {
+  -webkit-text-stroke: 2px rgba(255, 70, 170, 0.85) !important;
+  filter: drop-shadow(0 0 14px rgba(255, 46, 136, 0.7));
+}
+
+/* the three quote lines stacked */
+.ov-hit.stack { font-size: clamp(36px, 6.4vw, 104px); line-height: 0.98; }
+
+/* the numbers, all in one row */
+.stat-row { display: grid; grid-template-columns: repeat(5, auto); gap: clamp(16px, 3vw, 48px); justify-content: start; margin-top: 10px; }
+.stat-row b { display: block; font-size: clamp(54px, 7vw, 120px); line-height: 0.9; }
+.stat-row span { display: block; font-size: clamp(11px, 1.05vw, 14px); color: #fff; text-shadow: 0 2px 10px #000; max-width: 14ch; margin-top: 6px; }
+
+/* the playbook, as a 3x2 grid */
+.step-grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 22px; margin: 4px 0 0; padding: 0; }
+.step-grid b { display: block; font-family: var(--font-display); text-transform: uppercase; color: var(--color-gold); font-size: clamp(16px, 1.6vw, 21px); }
+.step-grid span { font-size: 13.5px; line-height: 1.4; color: rgba(255, 244, 230, 0.88); }
+
+/* post-credits: your photo beside the contact card */
+.ov-contact-split { flex-direction: row; align-items: center; justify-content: center; gap: 4vw; }
+.contact-hero { height: min(78vh, 760px); width: auto; filter: drop-shadow(0 30px 40px rgba(40, 0, 30, 0.55)); pointer-events: none; align-self: flex-end; margin-bottom: -64px; }
+.contact-copy { display: flex; flex-direction: column; gap: 12px; max-width: 620px; }
+.contact-copy .led-actions { margin-top: 10px; }
+.contact-copy .led-actions a { font-size: clamp(14px, 1.3vw, 17px); padding: 12px 20px; }
+
+@media (max-width: 899px), (orientation: portrait) {
+  .stat-row { grid-template-columns: repeat(3, auto); row-gap: 18px; }
+  .step-grid { grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .step-grid span { font-size: 12px; }
+  .ov-contact-split { flex-direction: column-reverse; justify-content: flex-end; gap: 0; padding-top: 80px; }
+  .contact-hero { position: absolute; right: -8vw; bottom: 0; height: 36vh; margin: 0; opacity: 0.9; z-index: -1; }
+  .contact-copy { gap: 8px; }
+  .contact-copy .chap-num { font-size: 120px; }
+}
+.film.portrait .panel { max-height: none; }
+.film.portrait .panel .led-copy { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.film.portrait .skill-grid { gap: 6px; }
+.film.portrait .skill-grid b { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .is-on .wide-title { animation: none; } }
