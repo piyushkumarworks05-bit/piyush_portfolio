@@ -66,6 +66,10 @@ export function startFilm(opts: {
      its graphics are overlays). A card whose id later gets footage simply plays that footage. */
   timeline: { id: string; vh: number }[];
   reduced: boolean;
+  /* true when a smooth-scroll library (Lenis) already smooths the page scroll:
+     the film then follows the scroll position exactly, with no extra lag */
+  direct?: boolean;
+  scrollTo?: (y: number) => void;
   onProgress: (p: { loaded: number; ready: boolean }) => void;
   onPosition: (p: { shot: string; t: number; total: number; pos: number }) => void;
 }) {
@@ -243,7 +247,7 @@ export function startFilm(opts: {
   function tick() {
     const target = (scrollY / innerHeight) * 100;
     const d = target - pos;
-    pos = reduced || Math.abs(d) < 0.01 ? target : pos + d * 0.14;
+    pos = reduced || opts.direct || Math.abs(d) < 0.01 ? target : pos + d * 0.2;
     const seg = segAt(pos);
     const t = clamp((pos - seg.start) / seg.vh, 0, 1);
     const np = reduced ? 1 : 1 + 0.07 * t;
@@ -349,7 +353,7 @@ export function startFilm(opts: {
         continue;
       }
       const local = (pos - sg.start) / sg.vh;
-      const fade = Math.min(0.04, 8 / sg.vh); // ~8vh cross-fade, whatever the beat length
+      const fade = Math.min(0.04, 5 / sg.vh); // ~8vh cross-fade, whatever the beat length
       let alpha = 0;
       if (local >= o.a && local <= o.b) alpha = 1;
       if (local > o.a - fade && local < o.a) alpha = (local - (o.a - fade)) / fade;
@@ -398,7 +402,10 @@ export function startFilm(opts: {
     segs,
     jumpTo(shot: string, t = 0) {
       const s = segs.find((x) => x.id === shot);
-      if (s) scrollTo({ top: ((s.start + s.vh * t) / 100) * innerHeight, behavior: reduced ? "auto" : "smooth" });
+      if (!s) return;
+      const y = ((s.start + s.vh * t) / 100) * innerHeight;
+      if (opts.scrollTo) opts.scrollTo(y);
+      else scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
     },
     stop() {
       stopped = true;

@@ -1,8 +1,32 @@
 {
  "fps": 24,
- "width": 360,
- "version": "1797368699",
+ "width": 720,
+ "version": "1797418598",
  "shots": [
+  {
+   "id": "v_skyline",
+   "frames": 12
+  },
+  {
+   "id": "v_lights",
+   "frames": 12
+  },
+  {
+   "id": "v_garage",
+   "frames": 24
+  },
+  {
+   "id": "v_bag",
+   "frames": 60
+  },
+  {
+   "id": "v_key",
+   "frames": 24
+  },
+  {
+   "id": "v_out",
+   "frames": 13
+  },
   {
    "id": "s02_exit",
    "frames": 23
@@ -36,5 +60,5 @@
    "frames": 52
   }
  ],
- "height": 640
+ "height": 1280
 }

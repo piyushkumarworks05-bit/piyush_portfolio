@@ -7,12 +7,16 @@ flashes and title slams. The portfolio text appears over each beat.
 In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/#resume`).
 
 ## 🎬 The trailer (how it works)
-1. Your video is `footage/film.mp4`. `film.config.json` says which seconds become which shot.
-2. Run `python3 tools/build_film.py` (or send new clips to Claude). It cuts the shots into frames
-   in `public/film/` and blurs out any signs listed under `blur`.
-3. Running order, and how long each beat lasts while scrolling: `src/data/film.ts`.
-4. The action beats (drift, chase, look-back, range) are animated cards until you add clips for them:
-   prompts are in **`FLOW_PROMPTS.md`**. Save the clip as e.g. `footage/drift.mp4`, run the build, done.
+1. Your videos live in `footage/`: `garage.mp4` (the sunset garage clip, GTA logo already removed),
+   `film.mp4` (the night city clip), plus the effect shots `chase.mp4` and `lookback.mp4`.
+2. `film.config.json` says which seconds of which video become each shot. Run
+   `python3 tools/build_film.py` to cut them into frames in `public/film/`.
+3. Running order, how long each beat lasts while scrolling, and the nav-bar chapters: `src/data/film.ts`.
+4. Smooth scrolling is Lenis (switched off automatically for people who prefer reduced motion).
+5. Drift and target range are animated cards until you add `footage/drift.mp4` / `footage/range.mp4`
+   (prompts in **`FLOW_PROMPTS.md`**).
+6. A logo or sign on a wall behind you? `python3 tools/clean_plate.py in.mp4 out.mp4 --box x,y,w,h --from s --to s`
+   blurs the wall and keeps you sharp (the camera must be still in that part).
 
 If `public/film/` is ever deleted, the site falls back to the interactive photo version.
 
