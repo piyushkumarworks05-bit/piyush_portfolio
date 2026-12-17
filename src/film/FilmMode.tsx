@@ -61,6 +61,67 @@ function Chap({ n, title, kicker }: { n: string; title: string; kicker?: string 
   );
 }
 
+/* First screen: a real video (sharpened by tools/make_hero.py) of you walking up to the camera.
+   It plays once, then holds on an extra-sharp still of your face with the title. Phones get a
+   tall 9:16 version so the face stays big and crisp. */
+function Hero({ ready, reduced }: { ready: boolean; reduced: boolean }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [step, setStep] = useState(reduced ? 3 : 0); // 0 credit · 1 city · 2 name · 3 ended
+  const [tall, setTall] = useState(() => matchMedia("(orientation: portrait)").matches);
+  useEffect(() => {
+    const mq = matchMedia("(orientation: portrait)");
+    const on = () => setTall(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  useEffect(() => {
+    const v = video.current;
+    if (!v || reduced || !ready) return;
+    v.play().catch(() => setStep(3));
+  }, [ready, reduced, tall]);
+  const k = tall ? "tall" : "wide";
+  return (
+    <>
+      <div data-ov data-shot="c_hero" data-a={0} data-b={1} className="ov card hero-media" aria-hidden>
+        {!reduced && (
+          <video
+            key={k}
+            ref={video}
+            className={step === 3 ? "gone" : ""}
+            src={`/hero/hero-${k}.mp4`}
+            poster={`/hero/start-${k}.webp`}
+            muted
+            playsInline
+            preload="auto"
+            onTimeUpdate={(e) => {
+              const t = e.currentTarget.currentTime;
+              setStep((s) => Math.max(s, t > 5.2 ? 2 : t > 2.4 ? 1 : 0));
+            }}
+            onEnded={() => setStep(3)}
+          />
+        )}
+        <img className={`hero-end ${step === 3 ? "on" : ""}`} src={`/hero/end-${k}.webp`} alt="" />
+        <i className="hero-shade" />
+      </div>
+      <section data-ov data-shot="c_hero" data-a={0} data-b={0.8} className="ov hero-copy">
+        <p className={`hud ov-credit hero-step ${step === 0 ? "on" : ""}`}>A {profile.name} production</p>
+        <div className={`hero-step hero-city ${step === 1 ? "on" : ""}`}>
+          <p className="hud ov-kick">Welcome to the</p>
+          <h2 className="wide-title ov-city">City of Sins</h2>
+        </div>
+        <div className={`hero-step hero-name ${step >= 2 ? "on" : ""}`}>
+          <p className="ov-kick">Starring</p>
+          <h1 className="title-slam sunset-text ov-name">{profile.firstName} {profile.lastName}</h1>
+          <p className="hud ov-role">{profile.role}</p>
+        </div>
+        <div className={`scroll-cue hud ${step >= 2 ? "on" : ""}`} aria-hidden>
+          Scroll to play <i />
+        </div>
+      </section>
+    </>
+  );
+}
+
 const S = (k: number) => ({ "--d": `${k * 0.05}s` }) as CSSProperties;
 const vhOf = (id: string) => filmShots[id]?.vh ?? 200;
 
@@ -158,28 +219,8 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       {cut > 0 && <div key={cut} className="cut-flash" aria-hidden />}
       <div className="letterbox" aria-hidden />
 
-      {/* ================= OPENING: the close-up, then the walk-in ================= */}
-      <Screen shot="i01" a={0} b={0.42} className="ov-center ov-open">
-        <p className="hud ov-credit rv">A {profile.name} production</p>
-        <div className="scroll-cue hud" aria-hidden>
-          Scroll to play <i />
-        </div>
-      </Screen>
-      <Screen shot="i01" a={0.5} b={1} className="ov-center">
-        <p className="hud ov-kick rv">Welcome to the</p>
-        <h2 className="wide-title ov-city rv" style={S(1)}>City of Sins</h2>
-        <p className="hud ov-small rv" style={S(3)}>Population: one builder · Real address: Bangalore</p>
-      </Screen>
-      <Screen shot="i02" a={0.03} b={0.5} className="ov-center">
-        <p className="ov-kick rv">Starring</p>
-        <h1 className="title-slam sunset-text ov-name slam rv" style={S(1)}>
-          {profile.firstName} {profile.lastName}
-        </h1>
-      </Screen>
-      <Screen shot="i02" a={0.56} b={1} className="ov-lyric">
-        <p className="hud ov-role rv">{profile.role}</p>
-        <p className="ov-body rv" style={S(1)}>{profile.oneLine}</p>
-      </Screen>
+      {/* ================= FIRST SCREEN: the hero video ================= */}
+      <Hero ready={ready} reduced={reduced} />
 
       {/* ================= 2 · THE PICKUP · 01 ORIGIN ================= */}
       <Screen shot="v02" a={0} b={1} className="ov-lyric">

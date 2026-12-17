@@ -14,6 +14,9 @@ In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/
    All cigarette moments are cut out. Rebuild with `python3 tools/build_film.py`.
    `enhance` sharpens the video: every frame is upscaled 2x with a small AI model
    (`tools/models/ESPCN_x2.pb`, needs `pip install "opencv-contrib-python-headless<5"`).
+2b. The **first screen** is `footage/clips/00-hero.mp4`, played as a real video and made extra sharp
+   by `python3 tools/make_hero.py` (output in `public/hero/`: a wide version for laptops, a tall
+   9:16 version for phones, and an extra-sharp still of your face it stops on).
 3. Running order and scroll length of each shot (about 50 = one second of video at real speed;
    the heroic moments get more): `src/data/film.ts`. Words on each shot: `src/film/FilmMode.tsx`,
    wording itself: `src/data/content.ts`. Your photo on the last screen (GTA sign replaced by a "Sin City" neon): `public/img/sin-city-garage.webp`.

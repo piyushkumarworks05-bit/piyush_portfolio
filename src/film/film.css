@@ -525,3 +525,36 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 600px) { .ov-open .ov-credit { letter-spacing: 0.28em; font-size: 11px; } }
 .ov-open { padding-bottom: 160px; }
 .ov-open .ov-credit + .scroll-cue { bottom: 40px; }
+
+/* ============ first screen: hero video ============ */
+.hero-media { background: #0b0612; }
+.hero-media video, .hero-media .hero-end { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hero-media video { transition: opacity 0.6s ease; }
+.hero-media video.gone { opacity: 0; }
+.hero-end { opacity: 0; transition: opacity 0.6s ease; }
+.hero-end.on { opacity: 1; }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 3, 18, 0.85) 0%, rgba(8, 3, 18, 0.35) 34%, transparent 55%), linear-gradient(90deg, rgba(8, 3, 18, 0.5), transparent 45%); }
+.hero-copy { justify-content: flex-end; padding-bottom: 96px; }
+.hero-copy > * { grid-area: 1 / 1; }
+.hero-copy { display: grid; align-content: end; }
+.hero-step { opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s ease; pointer-events: none; }
+.hero-step.on { opacity: 1; transform: none; filter: none; }
+.hero-copy .ov-credit { align-self: end; margin-bottom: 30px; }
+.hero-name .ov-name { font-size: clamp(56px, 9vw, 150px); line-height: 0.9; }
+.hero-name .ov-role { margin-top: 12px; }
+.hero-city .ov-city { font-size: clamp(30px, 5.6vw, 92px); }
+.hero-copy .scroll-cue { position: absolute; left: 50%; bottom: 24px; opacity: 0; transition: opacity 0.6s ease 0.4s; }
+.hero-copy .scroll-cue.on { opacity: 1; }
+@media (orientation: portrait) {
+  .hero-media video, .hero-media .hero-end { object-position: 50% 0%; }
+  .hero-copy { padding-bottom: 88px; text-align: center; justify-items: center; }
+  .hero-shade { background: linear-gradient(0deg, rgba(8, 3, 18, 0.92) 0%, rgba(8, 3, 18, 0.5) 30%, transparent 50%); }
+  .hero-copy .ov-credit { font-size: 11px; letter-spacing: 0.28em; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-step { transition: none; } }
+.hero-copy { grid-template-columns: 1fr; justify-items: start; }
+.hero-copy .ov-credit { justify-self: center; text-align: center; }
+.hero-copy .hero-city { justify-self: center; text-align: center; }
+.hero-copy .scroll-cue { transform: translateX(-50%); }
+@media (orientation: portrait) { .hero-copy { justify-items: center; } }
+.hero-copy .scroll-cue { left: 0; right: 0; margin: 0 auto; width: max-content; transform: none; }
