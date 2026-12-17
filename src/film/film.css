@@ -518,3 +518,10 @@ html.lenis, html.lenis body { height: auto; }
   .contact-copy .ov-coming { font-size: 22px; }
 }
 @media (max-width: 899px), (orientation: portrait) { .contact-copy .ov-coming, .contact-copy > .ov-small { display: none; } }
+
+/* first screen: credit sits low, under the face, and always fits on a phone */
+.ov-open { justify-content: flex-end; padding-bottom: 130px; }
+.ov-open .ov-credit { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8); max-width: 92vw; text-align: center; }
+@media (max-width: 600px) { .ov-open .ov-credit { letter-spacing: 0.28em; font-size: 11px; } }
+.ov-open { padding-bottom: 160px; }
+.ov-open .ov-credit + .scroll-cue { bottom: 40px; }

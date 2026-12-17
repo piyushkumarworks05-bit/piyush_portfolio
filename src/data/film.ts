@@ -10,9 +10,9 @@
 export type Beat = { id: string; vh: number; chapter: string };
 
 export const timeline: Beat[] = [
-  { id: "c_open", vh: 60, chapter: "Intro" },
-  // 1 · THE ENTRANCE (one continuous 8 s walk-in)
-  { id: "v01", vh: 330, chapter: "Intro" },
+  // OPENING (footage/clips/00-intro.mp4): the close-up, then the walk into the garage
+  { id: "i01", vh: 190, chapter: "Intro" }, // ★ close-up at sunset: the first screen
+  { id: "i02", vh: 260, chapter: "Intro" }, // walks in through the garage door
   // 2 · THE PICKUP
   { id: "v02", vh: 80, chapter: "Origin" }, // keys
   { id: "v03", vh: 110, chapter: "Origin" }, // the weight

@@ -158,28 +158,25 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
       {cut > 0 && <div key={cut} className="cut-flash" aria-hidden />}
       <div className="letterbox" aria-hidden />
 
-      {/* ================= COLD OPEN ================= */}
-      <Card id="c_open" kind="black" />
-      <Screen shot="c_open" a={0} b={0.9} className="ov-center">
+      {/* ================= OPENING: the close-up, then the walk-in ================= */}
+      <Screen shot="i01" a={0} b={0.42} className="ov-center ov-open">
         <p className="hud ov-credit rv">A {profile.name} production</p>
         <div className="scroll-cue hud" aria-hidden>
           Scroll to play <i />
         </div>
       </Screen>
-
-      {/* ================= 1 · THE ENTRANCE (one long walk-in) ================= */}
-      <Screen shot="v01" a={0.03} b={0.3} className="ov-center">
+      <Screen shot="i01" a={0.5} b={1} className="ov-center">
         <p className="hud ov-kick rv">Welcome to the</p>
         <h2 className="wide-title ov-city rv" style={S(1)}>City of Sins</h2>
         <p className="hud ov-small rv" style={S(3)}>Population: one builder · Real address: Bangalore</p>
       </Screen>
-      <Screen shot="v01" a={0.36} b={0.62} className="ov-center">
+      <Screen shot="i02" a={0.03} b={0.5} className="ov-center">
         <p className="ov-kick rv">Starring</p>
         <h1 className="title-slam sunset-text ov-name slam rv" style={S(1)}>
           {profile.firstName} {profile.lastName}
         </h1>
       </Screen>
-      <Screen shot="v01" a={0.68} b={1} className="ov-lyric">
+      <Screen shot="i02" a={0.56} b={1} className="ov-lyric">
         <p className="hud ov-role rv">{profile.role}</p>
         <p className="ov-body rv" style={S(1)}>{profile.oneLine}</p>
       </Screen>
