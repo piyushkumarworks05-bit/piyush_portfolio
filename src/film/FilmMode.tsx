@@ -61,35 +61,25 @@ function Chap({ n, title, kicker }: { n: string; title: string; kicker?: string 
   );
 }
 
-/* First screen: a real video (sharpened by tools/make_hero.py) of you walking up to the camera.
-   It plays once, then holds on an extra-sharp still of your face with the title. Phones get a
-   tall 9:16 version so the face stays big and crisp. */
+/* First screen: your original clip of walking up to the camera, played as a real video.
+   It plays once, then holds on its last frame (your face) with the title. */
 function Hero({ ready, reduced }: { ready: boolean; reduced: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [step, setStep] = useState(reduced ? 3 : 0); // 0 credit · 1 city · 2 name · 3 ended
-  const [tall, setTall] = useState(() => matchMedia("(orientation: portrait)").matches);
-  useEffect(() => {
-    const mq = matchMedia("(orientation: portrait)");
-    const on = () => setTall(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
   useEffect(() => {
     const v = video.current;
     if (!v || reduced || !ready) return;
     v.play().catch(() => setStep(3));
-  }, [ready, reduced, tall]);
-  const k = tall ? "tall" : "wide";
+  }, [ready, reduced]);
   return (
     <>
       <div data-ov data-shot="c_hero" data-a={0} data-b={1} className="ov card hero-media" aria-hidden>
         {!reduced && (
           <video
-            key={k}
             ref={video}
             className={step === 3 ? "gone" : ""}
-            src={`/hero/hero-${k}.mp4`}
-            poster={`/hero/start-${k}.webp`}
+            src="/hero/hero.mp4"
+            poster="/hero/start.webp"
             muted
             playsInline
             preload="auto"
@@ -100,7 +90,7 @@ function Hero({ ready, reduced }: { ready: boolean; reduced: boolean }) {
             onEnded={() => setStep(3)}
           />
         )}
-        <img className={`hero-end ${step === 3 ? "on" : ""}`} src={`/hero/end-${k}.webp`} alt="" />
+        <img className={`hero-end ${step === 3 ? "on" : ""}`} src="/hero/end.webp" alt="" />
         <i className="hero-shade" />
       </div>
       <section data-ov data-shot="c_hero" data-a={0} data-b={0.8} className="ov hero-copy">

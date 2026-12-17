@@ -9,14 +9,11 @@ In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/
 ## 🎬 The trailer: "City of Sins" (how it works)
 1. Your 9 clips live in `footage/clips/01.mp4 … 09.mp4` (one per storyboard sequence).
 2. `film.config.json` says which seconds of which clip become each shot, plus:
-   `blur` (hides the AI generator's little sparkle watermark), `crop` (removes black bars) and
+   `delogo` (patches the AI generator's little sparkle watermark), `crop` (removes black bars) and
    `move` (slow push-in; the x value keeps you centred on phones).
    All cigarette moments are cut out. Rebuild with `python3 tools/build_film.py`.
-   `enhance` sharpens the video: every frame is upscaled 2x with a small AI model
-   (`tools/models/ESPCN_x2.pb`, needs `pip install "opencv-contrib-python-headless<5"`).
-2b. The **first screen** is `footage/clips/00-hero.mp4`, played as a real video and made extra sharp
-   by `python3 tools/make_hero.py` (output in `public/hero/`: a wide version for laptops, a tall
-   9:16 version for phones, and an extra-sharp still of your face it stops on).
+2b. The **first screen** is your original `footage/clips/00-hero.mp4`, played as a real video.
+   `python3 tools/make_hero.py` only patches the small sparkle watermark and writes `public/hero/`.
 3. Running order and scroll length of each shot (about 50 = one second of video at real speed;
    the heroic moments get more): `src/data/film.ts`. Words on each shot: `src/film/FilmMode.tsx`,
    wording itself: `src/data/content.ts`. Your photo on the last screen (GTA sign replaced by a "Sin City" neon): `public/img/sin-city-garage.webp`.
