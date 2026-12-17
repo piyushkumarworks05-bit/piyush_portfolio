@@ -1,7 +1,7 @@
 {
- "fps": 15,
- "width": 640,
- "quality": 66,
+ "fps": 18,
+ "width": 1280,
+ "quality": 62,
  "_note": "City of Sins: the 9 clips in footage/clips (8 s each, 4 shots each). Every cigarette moment is cut: clip 8 after 5 s, clip 9 0-2 s and 3.46-4.96 s. 'blur' hides the generator watermark, 'crop' removes black bars. 'move' = [zoom0, x0, y0, zoom1, x1, y1]: slow push-in; x keeps the subject centred on phones.",
  "shots": [
   {
@@ -792,5 +792,9 @@
     0.5
    ]
   }
- ]
+ ],
+ "enhance": {
+  "model": "tools/models/ESPCN_x2.pb",
+  "sharpen": 0.6
+ }
 }

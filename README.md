@@ -12,9 +12,11 @@ In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/
    `blur` (hides the AI generator's little sparkle watermark), `crop` (removes black bars) and
    `move` (slow push-in; the x value keeps you centred on phones).
    All cigarette moments are cut out. Rebuild with `python3 tools/build_film.py`.
+   `enhance` sharpens the video: every frame is upscaled 2x with a small AI model
+   (`tools/models/ESPCN_x2.pb`, needs `pip install "opencv-contrib-python-headless<5"`).
 3. Running order and scroll length of each shot (about 50 = one second of video at real speed;
    the heroic moments get more): `src/data/film.ts`. Words on each shot: `src/film/FilmMode.tsx`,
-   wording itself: `src/data/content.ts`. Your photo on the last screen: `public/img/piyush-cutout.webp`.
+   wording itself: `src/data/content.ts`. Your photo on the last screen (GTA sign replaced by a "Sin City" neon): `public/img/sin-city-garage.webp`.
 4. Smooth scrolling is Lenis with touch momentum (one swipe carries the film forward on phones);
    it switches off for people who prefer reduced motion.
 5. The storyboard stills (`footage/storyboard/`) and the older set-up

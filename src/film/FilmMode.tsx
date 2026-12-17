@@ -22,13 +22,14 @@ import { Rich } from "../components/ui/kit";
 import { startFilm, type Manifest, type Tracks } from "./engine";
 import "./film.css";
 
-type CardKind = "black" | "sunset" | "dark" | "drift" | "siren" | "range";
+type CardKind = "black" | "sunset" | "dark" | "drift" | "siren" | "range" | "garage";
 
 /* Full-screen trailer card graphic (drawn under that beat's text) */
 function Card({ id, kind }: { id: string; kind: CardKind }) {
   return (
     <div data-ov data-shot={id} data-a={0} data-b={1} className={`ov card card-${kind}`} aria-hidden>
       {kind === "sunset" && <i className="card-sun" />}
+      {kind === "garage" && <img className="card-photo" src="/img/sin-city-garage.webp" alt="" loading="lazy" />}
       {kind === "range" && <i className="card-rings" />}
       {kind === "siren" && <i className="card-strobe" />}
       {kind === "drift" && <i className="card-lines" />}
@@ -103,7 +104,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
     });
 
     // Lenis: buttery, fast smooth scrolling (off for people who prefer reduced motion)
-    const lenis = reduced ? null : new Lenis({ lerp: 0.12, wheelMultiplier: 1.1, smoothWheel: true, syncTouch: true, syncTouchLerp: 0.08, touchInertiaExponent: 1.7, touchMultiplier: 2.1, allowNestedScroll: false });
+    const lenis = reduced ? null : new Lenis({ lerp: 0.09, wheelMultiplier: 1, smoothWheel: true, syncTouch: true, syncTouchLerp: 0.08, touchInertiaExponent: 1.7, touchMultiplier: 2.1, allowNestedScroll: false });
     let raf = 0;
     const loop = (t: number) => {
       lenis?.raf(t);
@@ -348,9 +349,8 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
           </div>
         ))}
       </Screen>
-      <Card id="c_final" kind="sunset" />
+      <Card id="c_final" kind="garage" />
       <Screen shot="c_final" a={0} b={1} hold className="ov-contact-split">
-        <img className="contact-hero rv" src="/img/piyush-cutout.webp" alt={`${profile.name}`} loading="lazy" />
         <div className="contact-copy">
           <Chap n="06" title="Contact" kicker="Post-credits scene · You caught him. Now hire him." />
           <h2 className="title-slam ov-quote slam rv" style={S(1)}>{contact.heading}</h2>

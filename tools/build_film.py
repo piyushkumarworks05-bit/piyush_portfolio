@@ -19,6 +19,7 @@ import time
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -66,6 +67,21 @@ def extract(src: Path, dst: Path, shot: dict) -> int:
                   f"geq=lum='p(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='255*min(1,{dist}/(0.25*min(W,H)))'[c{k}]"
                   f";[a{k}][c{k}]overlay=W*{x}:H*{y}{en}[v{k + 1}]")
         last = f"v{k + 1}"
+    if CFG.get("enhance"):
+        # AI 2x upscale + sharpen (sharper picture on big and high-density screens)
+        chain += f";[{last}]fps={shot.get('fps', CFG['fps'])}[out]"
+        tmp = dst / "_png"
+        tmp.mkdir()
+        subprocess.run(
+            ["ffmpeg", "-loglevel", "error", *pre, "-i", str(src), "-filter_complex", chain, "-map", "[out]",
+             "-start_number", "0", str(tmp / "%04d.png")],
+            check=True,
+        )
+        files = sorted(tmp.glob("*.png"))
+        with ProcessPoolExecutor() as ex:
+            list(ex.map(enhance_frame, files, [dst] * len(files), chunksize=8))
+        shutil.rmtree(tmp)
+        return len(list(dst.glob("*.webp")))
     # never upscale: "width" is the largest width a frame is stored at
     chain += f";[{last}]fps={shot.get('fps', CFG['fps'])},scale='min({CFG['width']},iw)':-2:flags=lanczos[out]"
     subprocess.run(
@@ -75,6 +91,26 @@ def extract(src: Path, dst: Path, shot: dict) -> int:
         check=True,
     )
     return len(list(dst.glob("*.webp")))
+
+
+_SR = None
+
+
+def enhance_frame(png: Path, dst: Path):
+    """ESPCN 2x super-resolution (needs opencv-contrib-python-headless<5), then an unsharp mask."""
+    global _SR
+    e = CFG["enhance"]
+    if _SR is None:
+        _SR = cv2.dnn_superres.DnnSuperResImpl_create()
+        _SR.readModel(str(ROOT / e.get("model", "tools/models/ESPCN_x2.pb")))
+        _SR.setModel("espcn", 2)
+    img = _SR.upsample(cv2.imread(str(png)))
+    a = e.get("sharpen", 0.6)
+    img = cv2.addWeighted(img, 1 + a, cv2.GaussianBlur(img, (0, 0), 1.2), -a, 0)
+    w = min(CFG["width"], img.shape[1])
+    if w != img.shape[1]:
+        img = cv2.resize(img, (w, round(img.shape[0] * w / img.shape[1] / 2) * 2), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(dst / (png.stem + ".webp")), img, [cv2.IMWRITE_WEBP_QUALITY, CFG["quality"]])
 
 
 # ------------------------------------------------------------ surface tracking

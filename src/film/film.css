@@ -224,8 +224,8 @@ html.film-on #root { height: auto; }
 @keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } }
 
 /* white flash + punch on every hard cut */
-.cut-flash { position: fixed; inset: 0; z-index: 8; pointer-events: none; background: #fff; mix-blend-mode: screen; animation: flash 0.45s ease-out both; }
-@keyframes flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+.cut-flash { position: fixed; inset: 0; z-index: 8; pointer-events: none; background: #fff; mix-blend-mode: screen; animation: flash 0.32s ease-out both; }
+@keyframes flash { 0% { opacity: 0.35; } 100% { opacity: 0; } }
 
 /* title slams: hit hard, chromatic split, settle */
 .is-on .slam { animation: slam 0.45s cubic-bezier(0.2, 0.9, 0.2, 1) var(--d, 0s) both; }
@@ -476,3 +476,45 @@ html.lenis, html.lenis body { height: auto; }
 .film.portrait .skill-grid { gap: 6px; }
 .film.portrait .skill-grid b { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .is-on .wide-title { animation: none; } }
+
+/* post-credits: the Sin City garage photo fills the screen, the card sits on the right */
+.card-garage { background: #0b0612; }
+.card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 38% 30%; }
+.card-garage::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(8, 3, 18, 0) 30%, rgba(8, 3, 18, 0.72) 58%, rgba(8, 3, 18, 0.9) 100%),
+              linear-gradient(0deg, rgba(8, 3, 18, 0.55), transparent 30%);
+}
+.is-on .card-photo { animation: photoin 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes photoin { from { transform: scale(1.08); filter: brightness(0.4); } }
+.ov-contact-split { justify-content: flex-end; padding-right: 6vw; }
+.ov-contact-split .contact-copy { max-width: 560px; }
+@media (max-width: 899px), (orientation: portrait) {
+  .card-photo { object-position: 48% 20%; }
+  .card-garage::after { background: linear-gradient(0deg, rgba(8, 3, 18, 0.94) 42%, rgba(8, 3, 18, 0.25) 68%, transparent 85%); }
+  .ov-contact-split { flex-direction: column; justify-content: flex-end; padding: 80px 6vw 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .is-on .card-photo { animation: none; } }
+.contact-copy .ov-quote { font-size: clamp(30px, 3.4vw, 54px); max-width: 18ch; }
+.contact-copy .wide-title.ov-chap { font-size: clamp(24px, 3vw, 46px); }
+.contact-copy .chap-num { font-size: clamp(96px, 11vw, 170px); }
+.contact-copy .ov-coming { font-size: clamp(22px, 2.4vw, 36px); }
+.contact-copy .ov-small-body { font-size: clamp(14px, 1.2vw, 17px); }
+/* wide screens: photo on the left ~62%, fading into the dark side where the card sits */
+@media (min-width: 900px) and (orientation: landscape) {
+  .card-photo { right: auto; width: 70%; object-position: 8% 30%;
+    -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent 100%); mask-image: linear-gradient(90deg, #000 80%, transparent 100%); }
+  .card-garage::after { background: linear-gradient(90deg, transparent 55%, rgba(8, 3, 18, 0.55) 70%, rgba(8, 3, 18, 0.2) 100%); }
+  .ov-contact-split { padding-right: 4vw; }
+  .ov-contact-split .contact-copy { max-width: min(480px, 31vw); }
+}
+@media (max-width: 899px), (orientation: portrait) {
+  .ov-contact-split { padding-bottom: 20px; }
+  .contact-copy .chap-num { font-size: 84px; }
+  .contact-copy .ov-quote { font-size: 30px; }
+  .contact-copy .ov-small-body { font-size: 13.5px; }
+  .contact-copy .led-actions { gap: 8px; }
+  .contact-copy .led-actions a { font-size: 12.5px; padding: 11px 14px; }
+  .contact-copy .ov-coming { font-size: 22px; }
+}
+@media (max-width: 899px), (orientation: portrait) { .contact-copy .ov-coming, .contact-copy > .ov-small { display: none; } }

@@ -106,13 +106,13 @@ export function startFilm(opts: {
   // ---- frame cache: bytes stay in the HTTP cache, a window of decoded bitmaps stays in memory
   const bmp = new Map<string, ImageBitmap>();
   const pending = new Set<string>();
-  const MAX = 48;
+  const MAX = 90;
   let order: string[] = [];
   const key = (s: string, i: number) => `${s}|${i}`;
 
   function decode(shot: string, i: number) {
     const k = key(shot, i);
-    if (bmp.has(k) || pending.has(k) || pending.size > 6) return;
+    if (bmp.has(k) || pending.has(k) || pending.size > 10) return;
     pending.add(k);
     fetch(url(shot, i), { cache: "force-cache" })
       .then((r) => (r.ok ? r.blob() : Promise.reject()))
@@ -202,6 +202,8 @@ export function startFilm(opts: {
     canvas.height = Math.round(SH * DPR);
     canvas.style.width = SW + "px";
     canvas.style.height = SH + "px";
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     root.classList.toggle("portrait", SW / SH < 0.9);
     split = tall && SW / SH >= 0.9;
     root.classList.toggle("split", split);
@@ -277,7 +279,7 @@ export function startFilm(opts: {
     // which decoded frames are wanted soon (around the position, ahead of the motion)
     const dir = d >= 0 ? 1 : -1;
     order = [];
-    for (let k = -4; k <= 14; k++) {
+    for (let k = -6; k <= 32; k++) {
       const p = pos + dir * k * 1.5;
       const sg = segAt(clamp(p, 0, TOTAL - 0.001));
       if (!sg.frames) continue;
@@ -320,7 +322,7 @@ export function startFilm(opts: {
       if (bmp.has(key(seg.id, want + dd))) { shown = want + dd; break; }
     }
     const nextK = key(seg.id, shown + 1);
-    const mix = shown === want && !reduced && bmp.has(nextK) ? Math.round((f - want) * 8) / 8 : 0;
+    const mix = shown === want && !reduced && bmp.has(nextK) ? Math.round((f - want) * 32) / 32 : 0;
     const fk = `${seg.id}|${shown}|${mix}`;
     if (!seg.frames && lastFrame !== "card") {
       ctx.fillStyle = "#000";
@@ -377,7 +379,9 @@ export function startFilm(opts: {
       if (local >= o.a && local <= o.b) alpha = 1;
       if (local > o.a - fade && local < o.a) alpha = (local - (o.a - fade)) / fade;
       if (!o.hold && local > o.b && local < o.b + fade) alpha = 1 - (local - o.b) / fade;
-      if (o.hold && local > o.b && local < 1) alpha = 1;
+      // held overlays stay up to the end of their beat (and for good on the very last beat)
+      if (o.hold && local > o.b && (local < 1 || sg.end >= TOTAL)) alpha = 1;
+      if (sg.end >= TOTAL && local >= 1 && local >= o.a) alpha = 1;
       const on = alpha > 0.001;
       if (on !== o.shown) {
         o.shown = on;
