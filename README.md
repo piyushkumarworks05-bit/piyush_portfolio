@@ -12,8 +12,11 @@ In a hurry? **⏭ Résumé** opens a plain Résumé mode (also at `yoursite.com/
    `delogo` (patches the AI generator's little sparkle watermark), `crop` (removes black bars) and
    `move` (slow push-in; the x value keeps you centred on phones).
    All cigarette moments are cut out. Rebuild with `python3 tools/build_film.py`.
-2b. The **first screen** is your original `footage/clips/00-hero.mp4`, played as a real video.
-   `python3 tools/make_hero.py` only patches the small sparkle watermark and writes `public/hero/`.
+2b. The **first screen** is your Sin City garage photo, animated with CSS only: it fades up,
+   the headlights and the neon sign flicker on, a light sweep passes, and the camera pushes in
+   (on phones it pans from the sign across to you). Files: `public/hero/garage-base.webp`
+   (photo without the sign) and `public/hero/garage-sign.webp` (the sign). Styles: `.hero-still`
+   in `src/film/film.css`. Your walk-up clip `00-hero.mp4` is the next shot (`v00`).
 3. Running order and scroll length of each shot (about 50 = one second of video at real speed;
    the heroic moments get more): `src/data/film.ts`. Words on each shot: `src/film/FilmMode.tsx`,
    wording itself: `src/data/content.ts`. Your photo on the last screen (GTA sign replaced by a "Sin City" neon): `public/img/sin-city-garage.webp`.

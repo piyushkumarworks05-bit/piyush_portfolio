@@ -10,9 +10,10 @@
 export type Beat = { id: string; vh: number; chapter: string };
 
 export const timeline: Beat[] = [
-  // FIRST SCREEN: footage/clips/00-hero.mp4 plays by itself (made by tools/make_hero.py)
-  // and stops on your face; scrolling then starts the film
-  { id: "c_hero", vh: 130, chapter: "Intro" },
+  // FIRST SCREEN: the animated Sin City garage photo (public/hero/), titles play by themselves
+  { id: "c_hero", vh: 120, chapter: "Intro" },
+  // then you walk up to the camera (footage/clips/00-hero.mp4)
+  { id: "v00", vh: 300, chapter: "Intro" },
   // 2 · THE PICKUP
   { id: "v02", vh: 80, chapter: "Origin" }, // keys
   { id: "v03", vh: 110, chapter: "Origin" }, // the weight

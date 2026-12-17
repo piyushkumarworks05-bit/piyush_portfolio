@@ -61,37 +61,34 @@ function Chap({ n, title, kicker }: { n: string; title: string; kicker?: string 
   );
 }
 
-/* First screen: your original clip of walking up to the camera, played as a real video.
-   It plays once, then holds on its last frame (your face) with the title. */
+/* First screen: the Sin City garage photo, animated like a title sequence.
+   Fade up from black, headlights switch on, the SIN CITY neon flickers to life, a light sweep,
+   and a slow camera move (laptops: push in on your face; phones: pan from the sign to you).
+   The titles land on those beats. Reduced motion: the final frame, no movement. */
 function Hero({ ready, reduced }: { ready: boolean; reduced: boolean }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [step, setStep] = useState(reduced ? 3 : 0); // 0 credit · 1 city · 2 name · 3 ended
+  const [step, setStep] = useState(reduced ? 2 : -1); // 0 credit · 1 city · 2 name
   useEffect(() => {
-    const v = video.current;
-    if (!v || reduced || !ready) return;
-    v.play().catch(() => setStep(3));
+    if (reduced || !ready) return;
+    const t = [setTimeout(() => setStep(0), 500), setTimeout(() => setStep(1), 2300), setTimeout(() => setStep(2), 4600)];
+    return () => t.forEach(clearTimeout);
   }, [ready, reduced]);
+  const play = ready && !reduced;
   return (
     <>
-      <div data-ov data-shot="c_hero" data-a={0} data-b={1} className="ov card hero-media" aria-hidden>
-        {!reduced && (
-          <video
-            ref={video}
-            className={step === 3 ? "gone" : ""}
-            src="/hero/hero.mp4"
-            poster="/hero/start.webp"
-            muted
-            playsInline
-            preload="auto"
-            onTimeUpdate={(e) => {
-              const t = e.currentTarget.currentTime;
-              setStep((s) => Math.max(s, t > 5.2 ? 2 : t > 2.4 ? 1 : 0));
-            }}
-            onEnded={() => setStep(3)}
-          />
-        )}
-        <img className={`hero-end ${step === 3 ? "on" : ""}`} src="/hero/end.webp" alt="" />
+      <div data-ov data-shot="c_hero" data-a={0} data-b={1} className={`ov card hero-still ${play ? "play" : ""} ${reduced ? "still" : ""}`} aria-hidden>
+        <div className="hero-stage">
+          <div className="hero-cam">
+            <img src="/hero/garage-base.webp" alt="" />
+            <img className="hero-sign" src="/hero/garage-sign.webp" alt="" />
+            <i className="hero-lamp" style={{ left: "18.4%", top: "59.6%" }} />
+            <i className="hero-lamp" style={{ left: "21.7%", top: "59.6%" }} />
+            <i className="hero-lamp" style={{ left: "38.4%", top: "60.2%" }} />
+            <i className="hero-lamp" style={{ left: "40.5%", top: "60.2%" }} />
+            <i className="hero-sweep" />
+          </div>
+        </div>
         <i className="hero-shade" />
+        <i className="hero-black" />
       </div>
       <section data-ov data-shot="c_hero" data-a={0} data-b={0.8} className="ov hero-copy">
         <p className={`hud ov-credit hero-step ${step === 0 ? "on" : ""}`}>A {profile.name} production</p>
@@ -211,6 +208,15 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
 
       {/* ================= FIRST SCREEN: the hero video ================= */}
       <Hero ready={ready} reduced={reduced} />
+
+      {/* ================= THE WALK-UP ================= */}
+      <Screen shot="v00" a={0.12} b={0.55} className="ov-lyric">
+        <p className="hud ov-role rv">{profile.role}</p>
+        <p className="ov-body rv" style={S(1)}>{profile.oneLine}</p>
+      </Screen>
+      <Screen shot="v00" a={0.62} b={1} className="ov-lyric">
+        <p className="title-slam ov-quote slam rv">&ldquo;{profile.hook}&rdquo;</p>
+      </Screen>
 
       {/* ================= 2 · THE PICKUP · 01 ORIGIN ================= */}
       <Screen shot="v02" a={0} b={1} className="ov-lyric">
