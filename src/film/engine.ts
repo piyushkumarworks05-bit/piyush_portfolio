@@ -182,6 +182,48 @@ export function startFilm(opts: {
   }
   }
 
+  // Restore edge contrast at source resolution, before the full-screen scale.
+  // Reuse one surface across frames and camera moves, outside the bitmap cache.
+  const detail = document.createElement("canvas");
+  const detailCtx = detail.getContext("2d", { willReadFrequently: true });
+  let luma = new Uint8Array(0);
+  let detailKey = "";
+  function clearFrame(img: ImageBitmap, frameKey: string) {
+    const { width: w, height: h } = img;
+    if (!detailCtx || w * h > 1280 * 720) return img;
+    if (detailKey === frameKey) return detail;
+    if (detail.width !== w || detail.height !== h || !luma.length) {
+      detail.width = w;
+      detail.height = h;
+      luma = new Uint8Array(w * h);
+    }
+    detailCtx.drawImage(img, 0, 0);
+    const pixels = detailCtx.getImageData(0, 0, w, h);
+    const rgb = pixels.data;
+    for (let i = 0; i < luma.length; i++) {
+      const j = i * 4;
+      luma[i] = (54 * rgb[j] + 183 * rgb[j + 1] + 19 * rgb[j + 2]) >> 8;
+    }
+    // Ignore low-level compression noise and limit halos on strong edges.
+    // Apply the same luminance correction to all channels to preserve hue.
+    for (let y = 1; y < h - 1; y++) {
+      for (let i = y * w + 1; i < (y + 1) * w - 1; i++) {
+        const edge = luma[i] - (luma[i-1] + luma[i+1] + luma[i-w] + luma[i+w]) / 4;
+        if (Math.abs(edge) < 3) continue;
+        const j = i * 4;
+        const delta = clamp(Math.round(edge * 0.85),
+          -Math.min(12, rgb[j], rgb[j+1], rgb[j+2]),
+          255 - Math.max(243, rgb[j], rgb[j+1], rgb[j+2]));
+        rgb[j] += delta;
+        rgb[j+1] += delta;
+        rgb[j+2] += delta;
+      }
+    }
+    detailCtx.putImageData(pixels, 0, 0);
+    detailKey = frameKey;
+    return detail;
+  }
+
   // ---- geometry
   let SW = 0, SH = 0, DPR = 1;
   let rect = { x: 0, y: 0, w: 0, h: 0 };
@@ -278,7 +320,7 @@ export function startFilm(opts: {
 
     // which decoded frames are wanted soon (around the position, ahead of the motion)
     const dir = d >= 0 ? 1 : -1;
-    order = [];
+    order = seg.frames ? [key(seg.id, Math.round(f))] : [];
     for (let k = -6; k <= 32; k++) {
       const p = pos + dir * k * 1.5;
       const sg = segAt(clamp(p, 0, TOTAL - 0.001));
@@ -314,16 +356,14 @@ export function startFilm(opts: {
     zoom = nz;
     layout();
 
-    // draw the nearest decoded frame, cross-faded into the next one so slow scrolling stays smooth
-    const want = Math.floor(f);
+    // One frame per scroll position avoids double edges on moving subjects.
+    const want = Math.round(f);
     let shown = -1;
     for (let dd = 0; dd < seg.frames; dd++) {
       if (bmp.has(key(seg.id, want - dd))) { shown = want - dd; break; }
       if (bmp.has(key(seg.id, want + dd))) { shown = want + dd; break; }
     }
-    const nextK = key(seg.id, shown + 1);
-    const mix = shown === want && !reduced && bmp.has(nextK) ? Math.round((f - want) * 32) / 32 : 0;
-    const fk = `${seg.id}|${shown}|${mix}`;
+    const fk = key(seg.id, shown);
     if (!seg.frames && lastFrame !== "card") {
       ctx.fillStyle = "#000";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -345,12 +385,7 @@ export function startFilm(opts: {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
       const R = [rect.x * DPR, rect.y * DPR, rect.w * DPR, rect.h * DPR] as const;
-      ctx.drawImage(img, ...R);
-      if (mix > 0) {
-        ctx.globalAlpha = mix;
-        ctx.drawImage(bmp.get(nextK)!, ...R);
-        ctx.globalAlpha = 1;
-      }
+      ctx.drawImage(clearFrame(img, fk), ...R);
       if (split) {
         // feather the column's edges into the backdrop
         for (const [x0, x1] of [[rect.x, rect.x + 70], [rect.x + rect.w, rect.x + rect.w - 70]]) {
