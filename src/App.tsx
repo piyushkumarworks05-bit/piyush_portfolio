@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { GameProvider, useGame } from "./game";
+import Trailer from "./film/Trailer";
 import { Boot, Loading } from "./components/Intro";
 import { BottomBar, TopBar, type Chapter } from "./components/Hud";
 import ResumeMode from "./components/ResumeMode";
@@ -72,13 +73,14 @@ function Shell() {
 
   return (
     <>
-      {mode === "boot" && film !== undefined && <Boot returning={returning} onStart={start} onSkip={toResume} />}
+      {mode === "boot" && film && <Trailer onEnter={loaded} onResume={toResume} />}
+      {mode === "boot" && film === null && <Boot returning={returning} onStart={start} onSkip={toResume} />}
       {mode === "film" && film && <FilmMode manifest={film.manifest} tracks={film.tracks} onResume={toResume} />}
       {mode === "loading" && <Loading onDone={loaded} />}
       {mode === "movie" && <Movie onResume={toResume} />}
       {mode === "resume" && <ResumeMode onPlay={toMovie} />}
-      <div className="grain" aria-hidden />
-      {mode !== "resume" && mode !== "film" && <div className="scanlines" aria-hidden />}
+      {mode !== "boot" && mode !== "film" && <div className="grain" aria-hidden />}
+      {mode !== "boot" && mode !== "resume" && mode !== "film" && <div className="scanlines" aria-hidden />}
     </>
   );
 }

@@ -314,16 +314,14 @@ export function startFilm(opts: {
     zoom = nz;
     layout();
 
-    // draw the nearest decoded frame, cross-faded into the next one so slow scrolling stays smooth
-    const want = Math.floor(f);
+    // Keep one exposure per frame to avoid ghosting during motion.
+    const want = Math.round(f);
     let shown = -1;
     for (let dd = 0; dd < seg.frames; dd++) {
       if (bmp.has(key(seg.id, want - dd))) { shown = want - dd; break; }
       if (bmp.has(key(seg.id, want + dd))) { shown = want + dd; break; }
     }
-    const nextK = key(seg.id, shown + 1);
-    const mix = shown === want && !reduced && bmp.has(nextK) ? Math.round((f - want) * 32) / 32 : 0;
-    const fk = `${seg.id}|${shown}|${mix}`;
+    const fk = `${seg.id}|${shown}`;
     if (!seg.frames && lastFrame !== "card") {
       ctx.fillStyle = "#000";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -346,11 +344,6 @@ export function startFilm(opts: {
       }
       const R = [rect.x * DPR, rect.y * DPR, rect.w * DPR, rect.h * DPR] as const;
       ctx.drawImage(img, ...R);
-      if (mix > 0) {
-        ctx.globalAlpha = mix;
-        ctx.drawImage(bmp.get(nextK)!, ...R);
-        ctx.globalAlpha = 1;
-      }
       if (split) {
         // feather the column's edges into the backdrop
         for (const [x0, x1] of [[rect.x, rect.x + 70], [rect.x + rect.w, rect.x + rect.w - 70]]) {
