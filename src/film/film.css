@@ -537,7 +537,7 @@ html.lenis, html.lenis body { height: auto; }
 .hero-copy { justify-content: flex-end; padding-bottom: 96px; }
 .hero-copy > * { grid-area: 1 / 1; }
 .hero-copy { display: grid; align-content: end; }
-.hero-step { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s ease; pointer-events: none; }
+.hero-step { opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s ease; pointer-events: none; }
 .hero-step.on { opacity: 1; transform: none; filter: none; }
 .hero-copy .ov-credit { align-self: end; margin-bottom: 30px; }
 .hero-name .ov-name { font-size: clamp(56px, 9vw, 150px); line-height: 0.9; }
@@ -595,7 +595,7 @@ html.lenis, html.lenis body { height: auto; }
 .hero-still.still .hero-sign, .hero-still.still .hero-lamp { opacity: 1; }
 
 @keyframes heroUp { to { opacity: 0; } }
-@keyframes heroPush { from { transform: scale(1.01); } to { transform: scale(1.035); } }
+@keyframes heroPush { from { transform: scale(1.01); } to { transform: scale(1.12); } }
 @keyframes heroLamp { 0% { opacity: 0; } 15% { opacity: 1; } 25% { opacity: 0.2; } 40%, 100% { opacity: 1; } }
 @keyframes heroLampPulse { 50% { opacity: 0.8; } }
 @keyframes heroNeon {

@@ -202,6 +202,7 @@ export default function FilmMode({ manifest, tracks, onResume }: { manifest: Man
     <div className="film" ref={root}>
       <canvas ref={canvas} className="film-canvas" aria-hidden />
       <div className="film-vignette" aria-hidden />
+      <div className="film-grain" aria-hidden />
       {cut > 0 && <div key={cut} className="cut-flash" aria-hidden />}
       <div className="letterbox" aria-hidden />
 

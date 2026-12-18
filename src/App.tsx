@@ -77,7 +77,7 @@ function Shell() {
       {mode === "loading" && <Loading onDone={loaded} />}
       {mode === "movie" && <Movie onResume={toResume} />}
       {mode === "resume" && <ResumeMode onPlay={toMovie} />}
-      {mode !== "film" && <div className="grain" aria-hidden />}
+      <div className="grain" aria-hidden />
       {mode !== "resume" && mode !== "film" && <div className="scanlines" aria-hidden />}
     </>
   );

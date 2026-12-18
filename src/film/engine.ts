@@ -106,15 +106,7 @@ export function startFilm(opts: {
   // ---- frame cache: bytes stay in the HTTP cache, a window of decoded bitmaps stays in memory
   const bmp = new Map<string, ImageBitmap>();
   const pending = new Set<string>();
-  // Resize once during decode with a high-quality kernel. Keep the decoded
-  // window within roughly the same memory budget as 90 native frames.
-  const scale = clamp(Math.ceil(Math.max(innerWidth, innerHeight) * devicePixelRatio / manifest.width), 1, 2);
-  const MAX = Math.ceil(90 / (scale * scale));
-  const bitmapOptions: ImageBitmapOptions = scale === 1 ? {} : {
-    resizeWidth: manifest.width * scale,
-    resizeHeight: manifest.height * scale,
-    resizeQuality: "high",
-  };
+  const MAX = 90;
   let order: string[] = [];
   const key = (s: string, i: number) => `${s}|${i}`;
 
@@ -124,10 +116,9 @@ export function startFilm(opts: {
     pending.add(k);
     fetch(url(shot, i), { cache: "force-cache" })
       .then((r) => (r.ok ? r.blob() : Promise.reject()))
-      .then((b) => createImageBitmap(b, bitmapOptions).catch(() => createImageBitmap(b)))
+      .then((b) => createImageBitmap(b))
       .then((bm) => {
         pending.delete(k);
-        if (stopped) { bm.close(); return; }
         bmp.set(k, bm);
         dirty = true;
         if (bmp.size > MAX) {
@@ -228,11 +219,7 @@ export function startFilm(opts: {
   let cam: number[] | null = null; // still shots: [zoom, focusX, focusY] of the camera move
   function layout() {
     if (cam && !split) {
-      // Fit landscape shots inside the cinematic bars. On phones leave
-      // space for captions instead of magnifying a narrow slice to full height.
-      const fit = Math.min(SW / manifest.width, SH * 0.86 / manifest.height);
-      const framing = SW / SH < 0.9 ? Math.max(fit, SH * 0.65 / manifest.height) : fit;
-      const s = Math.min(2, framing) * cam[0];
+      const s = cover() * cam[0];
       const w = manifest.width * s, h = manifest.height * s;
       rect = {
         x: w >= SW ? clamp(SW / 2 - cam[1] * w, SW - w, 0) : (SW - w) / 2,
@@ -292,10 +279,8 @@ export function startFilm(opts: {
     // which decoded frames are wanted soon (around the position, ahead of the motion)
     const dir = d >= 0 ? 1 : -1;
     order = [];
-    for (let k = 0; k < Math.min(MAX, 39); k++) {
-      // Prioritize the visible frame, then nearby frames in both directions.
-      const offset = k <= 12 ? (k % 2 ? (k + 1) / 2 : -k / 2) : k - 6;
-      const p = pos + dir * offset * 1.5;
+    for (let k = -6; k <= 32; k++) {
+      const p = pos + dir * k * 1.5;
       const sg = segAt(clamp(p, 0, TOTAL - 0.001));
       if (!sg.frames) continue;
       const ff = Math.round(clamp((p - sg.start) / sg.vh, 0, 1) * (sg.frames - 1));
@@ -329,14 +314,16 @@ export function startFilm(opts: {
     zoom = nz;
     layout();
 
-    // Keep one exposure per frame to avoid ghosting during motion.
-    const want = Math.round(f);
+    // draw the nearest decoded frame, cross-faded into the next one so slow scrolling stays smooth
+    const want = Math.floor(f);
     let shown = -1;
     for (let dd = 0; dd < seg.frames; dd++) {
       if (bmp.has(key(seg.id, want - dd))) { shown = want - dd; break; }
       if (bmp.has(key(seg.id, want + dd))) { shown = want + dd; break; }
     }
-    const fk = `${seg.id}|${shown}`;
+    const nextK = key(seg.id, shown + 1);
+    const mix = shown === want && !reduced && bmp.has(nextK) ? Math.round((f - want) * 32) / 32 : 0;
+    const fk = `${seg.id}|${shown}|${mix}`;
     if (!seg.frames && lastFrame !== "card") {
       ctx.fillStyle = "#000";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -359,6 +346,11 @@ export function startFilm(opts: {
       }
       const R = [rect.x * DPR, rect.y * DPR, rect.w * DPR, rect.h * DPR] as const;
       ctx.drawImage(img, ...R);
+      if (mix > 0) {
+        ctx.globalAlpha = mix;
+        ctx.drawImage(bmp.get(nextK)!, ...R);
+        ctx.globalAlpha = 1;
+      }
       if (split) {
         // feather the column's edges into the backdrop
         for (const [x0, x1] of [[rect.x, rect.x + 70], [rect.x + rect.w, rect.x + rect.w - 70]]) {
